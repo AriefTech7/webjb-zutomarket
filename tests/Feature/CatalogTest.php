@@ -819,7 +819,7 @@ class CatalogTest extends TestCase
         $response->assertDontSee('akun siap dibeli')->assertDontSee('akun · berakhir');
         $this->assertSame(['Kilat 0', 'Kilat 1', 'Kilat 2', 'Kilat 3'], $response->viewData('flashSale')->pluck('title')->all());
         $response->assertSee(route('catalog.all', ['available' => 1]), false)->assertSee(route('flash-sale'), false)->assertSee('Berakhir dalam');
-        $response->assertSee('Jelajahi katalog')->assertSee('18 akun ditemukan')->assertSee('<form action="'.route('catalog.all').'#katalog" method="GET"', false)->assertSee('Cari game, rank, hero, skin, atau server...');
+        $response->assertSee('Jelajahi katalog')->assertSee('13 akun ditemukan')->assertSee('<form action="'.route('catalog.all').'#katalog" method="GET"', false)->assertSee('Cari game, rank, hero, skin, atau server...');
         $this->assertSame(2, substr_count($response->getContent(), 'Lihat ›'));
     }
 
@@ -837,8 +837,10 @@ class CatalogTest extends TestCase
         GameAccount::factory()->for($category)->create(['title' => 'Akun laku keras', 'status' => 'sold']);
 
         $this->get('/katalog')->assertOk()
-            ->assertSeeInOrder(['Home', 'Katalog', 'Semua', 'Mobile Legends', 'Produk Terjual', '2 produk', 'Filter', 'Semua status', 'Terbaru'])
-            ->assertSee('Akun siap jual')->assertSee('Akun laku keras')->assertDontSee('Reset filter');
+            ->assertSeeInOrder(['Home', 'Katalog', 'Semua', 'Mobile Legends', 'Produk Terjual', '1 produk', 'Filter', 'Belum terjual', 'Terbaru'])
+            ->assertSee('Akun siap jual')->assertDontSee('Akun laku keras')->assertDontSee('Reset filter');
+        // Sold accounts stay out of the category pages too; they only show under "Produk Terjual".
+        $this->get(route('categories.show', $category->slug))->assertOk()->assertSee('Akun siap jual')->assertDontSee('Akun laku keras');
         $this->get('/katalog?status=sold')->assertOk()->assertSee('1 produk')->assertSee('Akun laku keras')->assertDontSee('Akun siap jual')
             ->assertSee('<option value="sold" selected', false)->assertSee('Reset filter');
         $this->get('/katalog?status=available')->assertOk()->assertSee('Akun siap jual')->assertDontSee('Akun laku keras');

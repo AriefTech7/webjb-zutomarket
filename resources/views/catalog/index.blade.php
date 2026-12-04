@@ -26,7 +26,7 @@
                     @endif
                     <div><label class="label text-xs uppercase tracking-wider text-slate-400" for="filter-status">Status</label>
                         <select id="filter-status" class="field" name="status" data-submit-on-change>
-                            <option value="">Semua status</option>
+                            <option value="">Belum terjual</option>
                             <option value="available" @selected($status === 'available')>Tersedia</option>
                             <option value="sold" @selected($status === 'sold')>Terjual</option>
                         </select></div>

@@ -26,9 +26,8 @@ class CatalogController extends Controller
             $query->forSale()->whereIn('status', GameAccount::PUBLIC_SALE_STATUSES);
         }
         $query->search($data['q'] ?? '');
-        if ($status) {
-            $query->where('status', $status);
-        }
+        // Sold accounts only show under "Produk Terjual" (?status=sold), not in the normal lists.
+        $status ? $query->where('status', $status) : $query->where('status', '!=', 'sold');
         match ($data['sort'] ?? 'newest') {
             'price_low' => $query->orderBy('price'),
             'price_high' => $query->orderByDesc('price'),
@@ -52,7 +51,7 @@ class CatalogController extends Controller
 
         return view('catalog.home', [
             'categories' => Category::withCount(['accounts' => fn ($q) => $q->where('status', 'available')])->orderBy('name')->get(),
-            'catalogTotal' => GameAccount::forSale()->whereIn('status', GameAccount::PUBLIC_SALE_STATUSES)->count(),
+            'catalogTotal' => GameAccount::forSale()->whereIn('status', GameAccount::PUBLIC_SALE_STATUSES)->where('status', '!=', 'sold')->count(),
             'available' => $availableForSale->latest()->orderByDesc('id')->limit(6)->get(),
             'flashSaleCount' => GameAccount::onFlashSale()->count(),
             'flashSale' => GameAccount::with('category')->onFlashSale()->orderBy('flash_sale_ends_at')->orderByDesc('id')->limit(4)->get(),
