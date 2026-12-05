@@ -812,7 +812,8 @@ class CatalogTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()->assertSeeInOrder(['Flash Sale', 'Produk Terbaru', 'Rental Akun', 'Produk Terjual']);
-        $this->assertCount(6, $response->viewData('available'));
+        $this->assertCount(8, $response->viewData('available'));
+        $this->assertSame(2, substr_count($response->getContent(), 'class="hidden xl:contents"'));
         $this->assertCount(4, $response->viewData('flashSale'));
         $this->assertCount(4, $response->viewData('rentals'));
         $this->assertCount(4, $response->viewData('sold'));
