@@ -8,6 +8,17 @@
             <h1 class="mt-3 mb-5 flex items-center gap-3 text-3xl font-black md:text-4xl">
                 <svg class="h-7 w-7 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6ZM3 6h18M16 10a4 4 0 0 1-8 0" /></svg>Katalog
             </h1>
+            {{-- Phones: a full-width search box (the one in the header is narrow there). Keeps the chosen category and filters. --}}
+            <form action="{{ url()->current() }}#katalog" method="GET" role="search" class="relative mb-4 md:hidden">
+                @foreach (request()->only('status', 'sort') as $keepName => $keepValue)
+                    <input type="hidden" name="{{ $keepName }}" value="{{ $keepValue }}">
+                @endforeach
+                <label class="sr-only" for="catalog-search">Cari akun</label>
+                <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+                <input id="catalog-search" type="search" name="q" value="{{ request('q') }}" maxlength="100" enterkeyhint="search" placeholder="Cari game, rank, hero, skin..."
+                    class="h-12 w-full rounded-2xl border border-lime-300/30 bg-[#0b1230] pl-12 pr-24 text-sm text-white placeholder:text-slate-400 focus:border-lime-300/70">
+                <button class="btn absolute right-1.5 top-1/2 min-h-9 -translate-y-1/2 rounded-xl px-4">Cari</button>
+            </form>
             @include('catalog.category-chips', ['categories' => $categories, 'selected' => $selected, 'status' => $status])
             @if (request()->filled('q'))
                 <p class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-300">Hasil pencarian <strong class="text-white">"{{ request('q') }}"</strong>

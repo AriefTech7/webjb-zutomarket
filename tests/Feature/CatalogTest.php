@@ -845,6 +845,8 @@ class CatalogTest extends TestCase
             ->assertSee('<option value="sold" selected', false)->assertSee('Reset filter');
         $this->get('/katalog?status=available')->assertOk()->assertSee('Akun siap jual')->assertDontSee('Akun laku keras');
         $this->get('/katalog?status=draft')->assertSessionHasErrors('status');
+        // Phones get a full-width search box on the catalog page; it keeps the category (the form posts to the current URL).
+        $this->get(route('categories.show', $category->slug).'?q=siap')->assertOk()->assertSee('id="catalog-search"', false)->assertSee('value="siap"', false)->assertSee('Akun siap jual');
     }
 
     public function test_every_page_has_the_theme_toggle_and_sets_the_theme_before_styles_load(): void
