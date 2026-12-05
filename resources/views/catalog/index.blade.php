@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Katalog akun')
 @section('content')
-    @php($hasFilter = filled($status) || request()->filled('sort'))
+    @php($hasFilter = filled($status) || filled($seller) || request()->filled('sort'))
     <div class="shell">
         <section id="katalog" class="scroll-mt-24 pt-6 md:pt-8">
             <nav class="muted text-xs md:text-sm" aria-label="Breadcrumb"><a class="hover:text-white" href="{{ route('catalog') }}">Home</a> / <span class="text-slate-300">Katalog</span></nav>
@@ -10,7 +10,7 @@
             </h1>
             {{-- Phones: a full-width search box (the one in the header is narrow there). Keeps the chosen category and filters. --}}
             <form action="{{ url()->current() }}#katalog" method="GET" role="search" class="relative mb-4 md:hidden">
-                @foreach (request()->only('status', 'sort') as $keepName => $keepValue)
+                @foreach (request()->only('status', 'sort', 'penjual') as $keepName => $keepValue)
                     <input type="hidden" name="{{ $keepName }}" value="{{ $keepValue }}">
                 @endforeach
                 <label class="sr-only" for="catalog-search">Cari akun</label>
@@ -31,7 +31,7 @@
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" /></svg>Filter
                     </span>
                 </summary>
-                <form method="GET" action="{{ url()->current() }}#katalog" class="panel mt-3 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+                <form method="GET" action="{{ url()->current() }}#katalog" class="panel mt-3 grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
                     @if (request()->filled('q'))
                         <input type="hidden" name="q" value="{{ request('q') }}">
                     @endif
@@ -41,6 +41,11 @@
                             <option value="available" @selected($status === 'available')>Tersedia</option>
                             <option value="sold" @selected($status === 'sold')>Terjual</option>
                         </select></div>
+                    <div><label class="label text-xs uppercase tracking-wider text-slate-400" for="filter-seller">Penjual</label>
+                        <select id="filter-seller" class="field" name="penjual" data-submit-on-change>
+                            <option value="">Semua penjual</option>
+                            <option value="zuto" @selected($seller === 'zuto')>Produk Zuto</option>
+                        </select></div>
                     <div><label class="label text-xs uppercase tracking-wider text-slate-400" for="filter-sort">Urutkan</label>
                         <select id="filter-sort" class="field" name="sort" data-submit-on-change>
                             <option value="newest">Terbaru</option>
@@ -48,7 +53,7 @@
                             <option value="price_high" @selected(request('sort') === 'price_high')>Harga tertinggi</option>
                         </select></div>
                     @if ($hasFilter)
-                        <a class="btn-secondary sm:col-span-2 lg:col-span-1" href="{{ url()->current().(request()->filled('q') ? '?q='.urlencode(request('q')) : '') }}#katalog">Reset filter</a>
+                        <a class="btn-secondary sm:col-span-3 lg:col-span-1" href="{{ url()->current().(request()->filled('q') ? '?q='.urlencode(request('q')) : '') }}#katalog">Reset filter</a>
                     @endif
                 </form>
             </details>

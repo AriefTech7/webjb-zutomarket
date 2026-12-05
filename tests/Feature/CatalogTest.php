@@ -849,6 +849,19 @@ class CatalogTest extends TestCase
         $this->get(route('categories.show', $category->slug).'?q=siap')->assertOk()->assertSee('id="catalog-search"', false)->assertSee('value="siap"', false)->assertSee('Akun siap jual');
     }
 
+    public function test_the_catalog_filter_shows_only_the_stores_own_products(): void
+    {
+        $store = GameAccount::factory()->create(['title' => 'Akun Milik Zuto', 'owner_id' => User::factory()->create()->id]);
+        GameAccount::factory()->create(['title' => 'Akun Penjual Mitra', 'owner_id' => User::factory()->regularAdmin()->create()->id]);
+        GameAccount::factory()->create(['title' => 'Akun Tanpa Pemilik']);
+
+        $this->get('/katalog')->assertOk()->assertSee('Penjual')->assertSee('Produk Zuto')->assertSee('Akun Penjual Mitra')->assertSee('3 produk');
+        $this->get('/katalog?penjual=zuto')->assertOk()->assertSee('Akun Milik Zuto')->assertDontSee('Akun Penjual Mitra')->assertDontSee('Akun Tanpa Pemilik')
+            ->assertSee('1 produk')->assertSee('<option value="zuto" selected', false)->assertSee('Reset filter');
+        $this->get(route('categories.show', $store->category->slug).'?penjual=zuto')->assertOk()->assertSee('Akun Milik Zuto');
+        $this->get('/katalog?penjual=lain')->assertSessionHasErrors('penjual');
+    }
+
     public function test_every_page_has_the_theme_toggle_and_sets_the_theme_before_styles_load(): void
     {
         foreach (['/', '/joki-ml', '/admin/login'] as $path) {
