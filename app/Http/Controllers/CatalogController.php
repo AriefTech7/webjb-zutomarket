@@ -14,7 +14,7 @@ class CatalogController extends Controller
 {
     public function index(Request $request, ?Category $category = null): View
     {
-        $data = $request->validate(['q' => 'nullable|string|max:100', 'category' => 'nullable|string|max:255', 'sort' => 'nullable|in:newest,price_low,price_high', 'available' => 'nullable|in:1', 'status' => 'nullable|in:available,sold']);
+        $data = $request->validate(['q' => 'nullable|string|max:100', 'category' => 'nullable|string|max:255', 'sort' => 'nullable|in:newest,price_low,price_high', 'available' => 'nullable|in:1', 'status' => 'nullable|in:available,sold', 'penjual' => 'nullable|in:zuto']);
         $status = $data['status'] ?? ($request->boolean('available') ? 'available' : null);
         $selected = $category?->slug ?? ($data['category'] ?? '');
         $query = GameAccount::with(['category', 'rentalPackages']);
@@ -28,6 +28,10 @@ class CatalogController extends Controller
         $query->search($data['q'] ?? '');
         // Sold accounts only show under "Produk Terjual" (?status=sold), not in the normal lists.
         $status ? $query->where('status', $status) : $query->where('status', '!=', 'sold');
+        // "Produk Zuto": only the store's own accounts (owned by a super admin), not partner sellers'.
+        if ($seller = $data['penjual'] ?? null) {
+            $query->whereHas('owner', fn ($q) => $q->where('is_super_admin', true));
+        }
         match ($data['sort'] ?? 'newest') {
             'price_low' => $query->orderBy('price'),
             'price_high' => $query->orderByDesc('price'),
@@ -39,6 +43,7 @@ class CatalogController extends Controller
             'categories' => Category::withCount(['accounts' => fn ($q) => $q->where('status', 'available')])->orderBy('name')->get(),
             'selected' => $selected,
             'status' => $status,
+            'seller' => $seller,
         ]);
     }
 
