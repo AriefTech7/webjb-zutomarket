@@ -57,7 +57,8 @@ class CatalogController extends Controller
         return view('catalog.home', [
             'categories' => Category::withCount(['accounts' => fn ($q) => $q->where('status', 'available')])->orderBy('name')->get(),
             'catalogTotal' => GameAccount::forSale()->whereIn('status', GameAccount::PUBLIC_SALE_STATUSES)->where('status', '!=', 'sold')->count(),
-            'available' => $availableForSale->latest()->orderByDesc('id')->limit(6)->get(),
+            // 8 fill two rows of 4 on wide screens; the view shows 6 (rows of 2 or 3) on smaller ones.
+            'available' => $availableForSale->latest()->orderByDesc('id')->limit(8)->get(),
             'flashSaleCount' => GameAccount::onFlashSale()->count(),
             'flashSale' => GameAccount::with('category')->onFlashSale()->orderBy('flash_sale_ends_at')->orderByDesc('id')->limit(4)->get(),
             'rentals' => GameAccount::with(['category', 'rentalPackages'])->rental()->orderByRaw("CASE WHEN status = 'available' THEN 0 ELSE 1 END")->latest()->orderByDesc('id')->limit(4)->get(),

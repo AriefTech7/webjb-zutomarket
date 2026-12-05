@@ -92,7 +92,8 @@
             @include('catalog.section-heading', ['id' => 'home-available', 'title' => 'Produk Terbaru', 'url' => route('catalog.all', ['available' => 1]).'#katalog'])
             <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
                 @forelse ($available as $account)
-                    @include('catalog.account-card', ['account' => $account])
+                    {{-- The 7th and 8th only on 4-column screens, so every row is full. --}}
+                    <div @class(['contents' => $loop->index < 6, 'hidden xl:contents' => $loop->index >= 6])>@include('catalog.account-card', ['account' => $account])</div>
                 @empty
                     <p class="panel col-span-full p-8 text-center text-sm text-slate-400">Belum ada akun yang tersedia.</p>
                 @endforelse
