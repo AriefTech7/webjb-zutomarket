@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -36,5 +37,16 @@ class RateLimitingTest extends TestCase
         $this->postJson('/admin/login')->assertTooManyRequests();
         $this->travel(61)->seconds();
         $this->postJson('/admin/login')->assertUnprocessable();
+    }
+
+    public function test_many_admin_changes_in_a_row_get_a_message_instead_of_an_error_page(): void
+    {
+        $this->actingAs(User::factory()->create(['password' => 'rahasia123']))->from('/admin/admins');
+        $staff = User::factory()->regularAdmin()->create();
+        for ($i = 0; $i < 30; $i++) {
+            $this->delete('/admin/admins/'.$staff->id, ['current_password' => 'salah'])->assertSessionHasErrors('current_password');
+        }
+        $this->delete('/admin/admins/'.$staff->id, ['current_password' => 'rahasia123'])->assertRedirect('/admin/admins')->assertSessionHas('error');
+        $this->assertModelExists($staff);
     }
 }

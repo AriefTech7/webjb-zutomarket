@@ -24,12 +24,16 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->count(3)->create(['owner_id' => $big->id]);
         GameAccount::factory()->create(['owner_id' => $soldOut->id, 'status' => 'sold']);
         GameAccount::factory()->create(['owner_id' => $hidden->id]);
+        // The super admin is the store itself: a page, but no place in the strip.
+        $super = User::factory()->create(['name' => 'Zuto Pusat']);
+        GameAccount::factory()->count(4)->create(['owner_id' => $super->id]);
         // Rentals are not on store pages, so they neither count nor list an owner.
         GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
         GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
         $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil'], $response->viewData('owners')->pluck('name')->all());
+        $this->get($super->storeUrl())->assertOk()->assertSee('4 produk tersedia');
         // Right above "Produk Terjual".
         $response->assertSeeInOrder(['id="home-available"', 'id="home-owners"', 'id="home-sold"'], false);
     }

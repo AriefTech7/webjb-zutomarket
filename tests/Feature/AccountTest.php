@@ -143,7 +143,9 @@ class AccountTest extends TestCase
         $this->post('/admin/admins', $new + ['current_password' => 'x'])->assertForbidden();
 
         $this->actingAs($owner)->get('/admin/admins')->assertOk()->assertSee('Owner Web')->assertSee('Buat akun admin')->assertSee('Belum ada admin lain.')->assertDontSee('pembeli@example.com');
-        $this->post('/admin/admins', $new + ['current_password' => 'salah'])->assertSessionHasErrors('current_password');
+        $this->get('/admin/admins')->assertDontSee('hanya bisa melihat dan mengedit akun game miliknya sendiri')->assertSee('aria-controls="create-admin" aria-expanded="false"', false);
+        $this->from('/admin/admins')->followingRedirects()->post('/admin/admins', $new + ['current_password' => 'salah'])->assertSee('Password kamu salah.')
+            ->assertSee('aria-controls="create-admin" aria-expanded="true"', false)->assertSee('value="admin2"', false);
         $this->post('/admin/admins', array_merge($new, ['current_password' => 'rahasia123', 'username' => 'bos', 'email' => 'pembeli@example.com', 'password_confirmation' => 'beda']))
             ->assertSessionHasErrors(['username', 'email', 'password']);
         $this->post('/admin/admins', array_merge($new, ['current_password' => 'rahasia123', 'username' => 'ada spasi']))->assertSessionHasErrors('username');

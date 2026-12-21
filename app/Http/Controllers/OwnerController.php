@@ -69,6 +69,10 @@ class OwnerController extends Controller
         abort_unless($user->is_admin, 404);
         $user->forceFill(['store_visible' => ! $user->store_visible])->save();
 
+        if ($user->is_super_admin) {
+            return back()->with('success', 'Halaman toko '.$user->storeName().($user->store_visible ? ' bisa dibuka pembeli.' : ' disembunyikan.'));
+        }
+
         return back()->with('success', $user->storeName().($user->store_visible ? ' tampil di Owner Resmi.' : ' disembunyikan dari Owner Resmi.'));
     }
 }
