@@ -12,7 +12,7 @@
             @csrf
             <h2 class="mb-4 text-lg font-bold">Akun admin baru</h2>
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <div><label class="label text-xs" for="admin-name">Nama</label><input id="admin-name" class="field min-h-12" name="name" value="{{ $creating ? old('name') : '' }}" maxlength="50" required autocomplete="off" placeholder="Contoh: Admin Rental"></div>
+                <div><label class="label text-xs" for="admin-name">Nama</label><input id="admin-name" class="field min-h-12" name="name" value="{{ $creating ? old('name') : '' }}" maxlength="50" required autocomplete="off" placeholder="Contoh: Boss Ozin"></div>
                 <div><label class="label text-xs" for="admin-username">Username (untuk login)</label><input id="admin-username" class="field min-h-12" name="username" value="{{ $creating ? old('username') : '' }}" minlength="3" maxlength="50" required autocomplete="off" placeholder="Huruf, angka, - atau _"></div>
                 <div class="md:col-span-2 xl:col-span-1"><label class="label text-xs" for="admin-email">Email</label><input id="admin-email" class="field min-h-12" type="email" name="email" value="{{ $creating ? old('email') : '' }}" maxlength="255" required autocomplete="off" placeholder="admin2@contoh.com"></div>
                 <div><label class="label text-xs" for="admin-password">Password admin baru</label>@include('auth.partials.password-field', ['id' => 'admin-password', 'name' => 'password', 'autocomplete' => 'new-password', 'minlength' => 8, 'placeholder' => 'Minimal 8 karakter'])</div>
