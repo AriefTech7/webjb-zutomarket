@@ -28,9 +28,10 @@ export function initialiseCheckout() {
         const copy = event.target.closest('[data-copy]');
         if (copy) {
             navigator.clipboard?.writeText(copy.dataset.copy).then(() => {
-                const label = copy.textContent;
+                // Kept on the button, so a second click while it says "Tersalin" does not save that as the label.
+                copy.dataset.copyLabel ??= copy.textContent;
                 copy.textContent = 'Tersalin ✓';
-                setTimeout(() => { copy.textContent = label; }, 1500);
+                setTimeout(() => { copy.textContent = copy.dataset.copyLabel; }, 1500);
             }).catch(() => {});
         }
         if (event.target.closest('[data-open-chat]')) {

@@ -73,7 +73,10 @@
                         <div><label class="label text-xs" for="edit-email-{{ $admin->id }}">Email</label><input id="edit-email-{{ $admin->id }}" class="field" type="email" name="email" value="{{ $openForm === 'edit' ? old('email') : $admin->email }}" maxlength="255" required autocomplete="off"></div>
                         <div><label class="label text-xs" for="edit-current-{{ $admin->id }}">Password kamu (konfirmasi)</label><input id="edit-current-{{ $admin->id }}" class="field" type="password" name="current_password" required autocomplete="current-password"></div>
                     </div>
-                    <div class="mt-4 flex flex-wrap gap-2"><button class="btn">Simpan</button><button type="button" class="btn-secondary" data-expand-close>Batal</button></div>
+                    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+                        <div class="flex flex-wrap gap-2"><button class="btn">Simpan</button><button type="button" class="btn-secondary" data-expand-close>Batal</button></div>
+                        @include('admin.store-link', ['owner' => $admin, 'class' => 'w-full lg:max-w-xl'])
+                    </div>
                 </form>
 
                 <form id="admin-{{ $admin->id }}-password" method="POST" action="{{ route('admin.admins.password', $admin) }}" class="mt-4 border-t border-white/10 pt-4" @if ($openForm !== 'password') hidden @endif>

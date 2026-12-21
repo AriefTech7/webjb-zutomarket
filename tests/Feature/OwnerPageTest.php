@@ -65,7 +65,7 @@ class OwnerPageTest extends TestCase
         $admin = User::factory()->regularAdmin()->create(['name' => 'Opal']);
         $this->put('/admin/profil/toko', [])->assertRedirect(route('login'));
 
-        $this->actingAs($admin)->get('/admin/password')->assertOk()->assertSee('Profil toko (Owner Resmi)')->assertSee('1280 × 487 piksel');
+        $this->actingAs($admin)->get('/admin/password')->assertOk()->assertSee('Profil toko (Owner Resmi)')->assertSee('1280 × 487 piksel')->assertSee('data-copy="'.$admin->storeUrl().'"', false);
         $this->put('/admin/profil/toko', ['store_name' => 'Opal Store', 'store_bio' => 'Halo', 'store_banner' => UploadedFile::fake()->image('banner.png', 1600, 600)])->assertSessionHasNoErrors();
         $admin->refresh();
         $this->assertSame(['Opal Store', 'Halo'], [$admin->store_name, $admin->store_bio]);
@@ -90,7 +90,8 @@ class OwnerPageTest extends TestCase
         $seller = User::factory()->regularAdmin()->create();
         $this->actingAs($seller)->patch(route('admin.admins.store-visible', $seller))->assertForbidden();
 
-        $this->actingAs(User::factory()->create())->get('/admin/admins')->assertOk()->assertSee('Owner Resmi: tampil');
+        $this->actingAs(User::factory()->create())->get('/admin/admins')->assertOk()->assertSee('Owner Resmi: tampil')
+            ->assertSee('data-copy="'.$seller->storeUrl().'"', false);
         $this->patch(route('admin.admins.store-visible', $seller))->assertSessionHas('success');
         $this->assertFalse($seller->refresh()->store_visible);
         $this->patch(route('admin.admins.store-visible', User::factory()->buyer()->create()))->assertNotFound();

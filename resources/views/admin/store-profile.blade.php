@@ -7,6 +7,7 @@
         @unless ($me->store_visible)
             <p class="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/5 p-3 text-xs text-amber-200">Tokomu sedang disembunyikan oleh super admin.</p>
         @endunless
+        @include('admin.store-link', ['owner' => $me, 'class' => 'mt-4'])
     </div>
     <div>
         <label class="label" for="store_banner">Banner</label>
