@@ -12,8 +12,6 @@
         <div class="grid gap-5 md:grid-cols-2">
             <div><label class="label" for="title">Judul akun</label><input class="field" id="title" name="title"
                     value="{{ old('title', $account->title) }}" required maxlength="150"></div>
-            <div><label class="label" for="slug">Slug URL (otomatis jika kosong)</label><input class="field"
-                    id="slug" name="slug" value="{{ old('slug', $account->slug) }}" maxlength="180"></div>
             <div><label class="label" for="category_id">Kategori game</label><select class="field" id="category_id"
                     name="category_id" required>
                     <option value="">Pilih kategori</option>

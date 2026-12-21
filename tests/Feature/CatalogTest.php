@@ -622,6 +622,27 @@ class CatalogTest extends TestCase
         $this->assertDatabaseHas('game_accounts', ['id' => $kept->id]);
     }
 
+    public function test_account_addresses_are_automatic_unique_and_stay_the_same(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+        $data = ['category_id' => Category::factory()->create()->id, 'price' => 50000, 'description' => 'x', 'specifications' => 'y', 'status' => 'available'];
+        $slugs = [];
+        foreach (['Akun Sultan', 'Akun Sultan', '🔥🔥', 'Akun Sultan'] as $index => $title) {
+            // An address typed by hand is ignored.
+            $this->post('/admin/accounts', $data + ['title' => $title, 'slug' => 'ketik-sendiri', 'main_image' => UploadedFile::fake()->image('a.png')])->assertSessionHasNoErrors();
+            $account = GameAccount::latest('id')->firstOrFail();
+            $slugs[] = $account->slug;
+            // A deleted account keeps its address.
+            $index === 1 && $account->delete();
+        }
+        $this->assertSame(['akun-sultan', 'akun-sultan-2', 'akun', 'akun-sultan-3'], $slugs);
+
+        $this->get('/admin/accounts/'.$account->id.'/edit')->assertOk()->assertDontSee('name="slug"', false);
+        $this->put('/admin/accounts/'.$account->id, $data + ['title' => 'Judul Baru'])->assertSessionHasNoErrors();
+        $this->assertSame(['Judul Baru', 'akun-sultan-3'], [$account->refresh()->title, $account->slug]);
+    }
+
     public function test_category_crud_and_used_category_deletion_guard(): void
     {
         $this->actingAs(User::factory()->create());
@@ -630,7 +651,11 @@ class CatalogTest extends TestCase
         $this->put('/admin/categories/'.$category->id, ['name' => 'Valorant Asia'])->assertSessionHasNoErrors();
         $account = GameAccount::factory()->create(['category_id' => $category->id]);
         $this->delete('/admin/categories/'.$category->id)->assertSessionHasErrors('category');
-        $this->assertDatabaseHas('categories', ['id' => $category->id, 'slug' => 'valorant-asia']);
+        // The address is automatic and stays the same after renaming, so shared links keep working.
+        $this->get('/admin/categories')->assertOk()->assertDontSee('name="slug"', false);
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Valorant Asia', 'slug' => 'valorant']);
+        $this->post('/admin/categories', ['name' => 'Valorant'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('categories', ['name' => 'Valorant', 'slug' => 'valorant-2']);
         $this->delete('/admin/accounts/'.$account->id)->assertRedirect();
         $this->delete('/admin/categories/'.$category->id)->assertRedirect();
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
