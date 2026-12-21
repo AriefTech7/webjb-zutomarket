@@ -293,6 +293,12 @@ class GameAccount extends Model
         ]));
     }
 
+    /** Description and the older separate specifications as one text, for the admin form. */
+    public function fullDescription(): string
+    {
+        return collect([$this->description, $this->specifications])->map(fn (?string $text): string => trim((string) $text))->filter()->unique()->implode("\n\n");
+    }
+
     /** WhatsApp number that handles this account: its own seller, else the store (rental number for rentals). */
     public function contactNumber(): string
     {

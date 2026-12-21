@@ -111,6 +111,10 @@
             </section>
         @endif
 
+        @if ($owners->isNotEmpty())
+            @include('catalog.owner-strip', ['owners' => $owners])
+        @endif
+
         @if ($sold->isNotEmpty())
             <section class="mt-12" aria-labelledby="home-sold">
                 @include('catalog.section-heading', ['id' => 'home-sold', 'title' => 'Produk Terjual', 'subtitle' => 'Akun yang baru saja laku'])

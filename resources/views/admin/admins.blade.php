@@ -46,6 +46,10 @@
                     </ul>
                 @endif
                 <div class="flex w-full flex-wrap gap-2 sm:w-auto">
+                    <form method="POST" action="{{ route('admin.admins.store-visible', $admin) }}" class="w-full sm:w-auto">
+                        @csrf @method('PATCH')
+                        <button class="btn-secondary {{ $admin->store_visible ? 'text-emerald-300' : 'text-slate-400' }}" title="Klik untuk {{ $admin->store_visible ? 'menyembunyikan' : 'menampilkan' }} toko ini">Owner Resmi: {{ $admin->store_visible ? 'tampil' : 'disembunyikan' }}</button>
+                    </form>
                     <details class="w-full sm:w-auto" @if ($bag->hasAny(['name', 'username', 'email']) || ($bag->has('current_password') && old('username'))) open @endif>
                         <summary class="btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">Edit</summary>
                         <form method="POST" action="{{ route('admin.admins.update', $admin) }}" class="mt-3 grid gap-3 sm:w-96">

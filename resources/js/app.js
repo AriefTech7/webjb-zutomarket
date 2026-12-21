@@ -39,6 +39,12 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     });
 });
 
+document.querySelector('[data-login-help]')?.addEventListener('click', (event) => {
+    const help = document.getElementById('login-help');
+    help.hidden = !help.hidden;
+    event.currentTarget.setAttribute('aria-expanded', String(!help.hidden));
+});
+
 // Signing out on a shared phone must not leave the account's wishlist or profile behind in this browser.
 document.querySelectorAll('[data-account-logout]').forEach((form) => form.addEventListener('submit', () => {
     try {

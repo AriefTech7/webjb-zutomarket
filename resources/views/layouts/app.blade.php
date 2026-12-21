@@ -45,7 +45,9 @@
     @php($storeName = \App\Models\Setting::valueFor('store_name', 'SHOPGAME ZUTO'))
     {{-- The admin workspace (layouts.admin) draws its own sidebar, top bar and flash messages. --}}
     @php($adminWorkspace = \Illuminate\Support\Facades\View::hasSection('admin-content'))
-    @unless ($adminWorkspace)
+    {{-- The admin sign-in page (auth/login) is a design of its own, with its own logo and messages. --}}
+    @php($ownDesign = $adminWorkspace || request()->routeIs('login'))
+    @unless ($ownDesign)
     <header
         class="sticky top-0 z-40 border-b border-[#a9c3ff]/15 bg-[#070b1c]/90 shadow-lg shadow-[#020617]/10 backdrop-blur-xl">
         <div class="shell flex h-16 items-center gap-3 md:h-20 md:gap-4">
@@ -100,7 +102,7 @@
     <main class="flex-1">
         <div data-wishlist-feedback role="status" aria-live="polite"
             class="shell hidden mt-5 rounded-xl border border-rose-300/20 bg-rose-300/5 p-4 text-sm text-slate-200"></div>
-        @unless ($adminWorkspace)
+        @unless ($ownDesign)
             @include('layouts.flash', ['flashClass' => 'shell mt-5'])
         @endunless
         @yield('content')

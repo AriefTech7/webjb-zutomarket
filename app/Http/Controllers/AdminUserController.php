@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChatConversation;
 use App\Models\GameAccount;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -165,11 +166,13 @@ class AdminUserController extends Controller
         if ($user->is($request->user())) {
             return back()->withErrors(['current_password' => 'Kamu tidak bisa menghapus akunmu sendiri.']);
         }
-        // Their game accounts stay in the store and move to the super admin who removed them.
+        // Their game accounts stay in the store and move to the super admin who removed them, without the old WhatsApp number.
         DB::transaction(function () use ($request, $user): void {
-            GameAccount::withTrashed()->where('owner_id', $user->id)->update(['owner_id' => $request->user()->id]);
+            GameAccount::withTrashed()->where('owner_id', $user->id)->update(['owner_id' => $request->user()->id, 'seller_whatsapp' => null]);
+            ChatConversation::moveToStore($user);
             $user->delete();
         });
+        Storage::disk('public')->delete(array_filter([$user->avatar_path, $user->store_banner_path]));
 
         return back()->with('success', 'Akun admin "'.$user->username.'" dihapus.');
     }

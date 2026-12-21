@@ -441,21 +441,27 @@ class CatalogTest extends TestCase
         $this->assertNull($sellerAccount->whatsappUrl());
     }
 
-    public function test_admin_can_set_clear_and_is_warned_about_an_invalid_seller_number(): void
+    public function test_the_account_form_has_one_description_and_no_seller_number(): void
     {
         $this->actingAs(User::factory()->create());
-        $account = GameAccount::factory()->create();
-        $data = ['title' => $account->title, 'category_id' => $account->category_id, 'price' => $account->price, 'description' => 'Deskripsi', 'specifications' => 'Rank Mythic', 'status' => 'available'];
+        $seller = User::factory()->regularAdmin()->create();
+        $account = GameAccount::factory()->create(['owner_id' => $seller->id, 'description' => 'Akun aman', 'specifications' => "Rank: Mythic\nSkin: 120", 'seller_whatsapp' => '6289999999999']);
+        $this->get('/akun/'.$account->slug)->assertOk()->assertSee('Spesifikasi akun');
 
-        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => '6289999999999'])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('game_accounts', ['id' => $account->id, 'seller_whatsapp' => '6289999999999']);
-        $this->get('/admin/accounts/'.$account->id.'/edit')->assertOk()->assertSee('value="6289999999999"', false);
+        // The old specifications open inside the description, so nothing is lost.
+        $this->get('/admin/accounts/'.$account->id.'/edit')->assertOk()->assertSee("Akun aman\n\nRank: Mythic\nSkin: 120</textarea>", false)
+            ->assertDontSee('name="specifications"', false)->assertDontSee('name="seller_whatsapp"', false);
+        $data = ['title' => $account->title, 'category_id' => $account->category_id, 'price' => $account->price, 'description' => $account->fullDescription(), 'status' => 'available'];
+        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => '6281111111111'])->assertSessionHasNoErrors();
+        $account->refresh();
+        $this->assertSame(["Akun aman\n\nRank: Mythic\nSkin: 120", ''], [$account->description, $account->specifications]);
+        $this->get('/akun/'.$account->slug)->assertOk()->assertSee('Skin: 120')->assertDontSee('Spesifikasi akun');
+        $this->get('/katalog?q=Mythic')->assertSee($account->title);
 
-        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => '0812 3456'])->assertSessionHasErrors(['seller_whatsapp' => 'Nomor penjual harus diawali kode negara tanpa tanda +, contoh 6281234567890.']);
-        $this->assertDatabaseHas('game_accounts', ['id' => $account->id, 'seller_whatsapp' => '6289999999999']);
-
-        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => ''])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('game_accounts', ['id' => $account->id, 'seller_whatsapp' => null]);
+        // An older seller number keeps working until the account goes to someone else.
+        $this->assertSame('6289999999999', $account->seller_whatsapp);
+        $this->put('/admin/accounts/'.$account->id, $data + ['owner_id' => User::factory()->regularAdmin()->create()->id])->assertSessionHasNoErrors();
+        $this->assertNull($account->refresh()->seller_whatsapp);
     }
 
     public function test_sales_page_requires_login_and_reports_only_accounts_sold_in_the_chosen_month(): void
@@ -622,6 +628,27 @@ class CatalogTest extends TestCase
         $this->assertDatabaseHas('game_accounts', ['id' => $kept->id]);
     }
 
+    public function test_account_addresses_are_automatic_unique_and_stay_the_same(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+        $data = ['category_id' => Category::factory()->create()->id, 'price' => 50000, 'description' => 'x', 'specifications' => 'y', 'status' => 'available'];
+        $slugs = [];
+        foreach (['Akun Sultan', 'Akun Sultan', '🔥🔥', 'Akun Sultan'] as $index => $title) {
+            // An address typed by hand is ignored.
+            $this->post('/admin/accounts', $data + ['title' => $title, 'slug' => 'ketik-sendiri', 'main_image' => UploadedFile::fake()->image('a.png')])->assertSessionHasNoErrors();
+            $account = GameAccount::latest('id')->firstOrFail();
+            $slugs[] = $account->slug;
+            // A deleted account keeps its address.
+            $index === 1 && $account->delete();
+        }
+        $this->assertSame(['akun-sultan', 'akun-sultan-2', 'akun', 'akun-sultan-3'], $slugs);
+
+        $this->get('/admin/accounts/'.$account->id.'/edit')->assertOk()->assertDontSee('name="slug"', false);
+        $this->put('/admin/accounts/'.$account->id, $data + ['title' => 'Judul Baru'])->assertSessionHasNoErrors();
+        $this->assertSame(['Judul Baru', 'akun-sultan-3'], [$account->refresh()->title, $account->slug]);
+    }
+
     public function test_category_crud_and_used_category_deletion_guard(): void
     {
         $this->actingAs(User::factory()->create());
@@ -630,7 +657,11 @@ class CatalogTest extends TestCase
         $this->put('/admin/categories/'.$category->id, ['name' => 'Valorant Asia'])->assertSessionHasNoErrors();
         $account = GameAccount::factory()->create(['category_id' => $category->id]);
         $this->delete('/admin/categories/'.$category->id)->assertSessionHasErrors('category');
-        $this->assertDatabaseHas('categories', ['id' => $category->id, 'slug' => 'valorant-asia']);
+        // The address is automatic and stays the same after renaming, so shared links keep working.
+        $this->get('/admin/categories')->assertOk()->assertDontSee('name="slug"', false);
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Valorant Asia', 'slug' => 'valorant']);
+        $this->post('/admin/categories', ['name' => 'Valorant'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('categories', ['name' => 'Valorant', 'slug' => 'valorant-2']);
         $this->delete('/admin/accounts/'.$account->id)->assertRedirect();
         $this->delete('/admin/categories/'.$category->id)->assertRedirect();
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
@@ -863,9 +894,10 @@ class CatalogTest extends TestCase
         $this->get('/katalog?penjual=lain')->assertSessionHasErrors('penjual');
     }
 
-    public function test_every_page_has_the_theme_toggle_and_sets_the_theme_before_styles_load(): void
+    public function test_pages_have_the_theme_toggle_and_set_the_theme_before_styles_load(): void
     {
-        foreach (['/', '/joki-ml', '/admin/login'] as $path) {
+        // Not the admin sign-in page: that design is always dark.
+        foreach (['/', '/joki-ml', '/masuk'] as $path) {
             $html = $this->get($path)->assertOk()->assertSee('data-theme-toggle', false)->getContent();
 
             $this->assertLessThan(strpos($html, '/build/assets/'), strpos($html, "localStorage.getItem('zutomarket-theme')"));

@@ -17,6 +17,7 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\JokiOrderController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,7 @@ Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.all')
 Route::get('/kategori/{category:slug}', [CatalogController::class, 'index'])->name('categories.show');
 Route::get('/akun/{account:slug}', [CatalogController::class, 'show'])->name('accounts.show');
 Route::post('/suka/{account}', [CatalogController::class, 'like'])->middleware('throttle:60,1')->name('accounts.like');
+Route::get('/owner/{owner}', [OwnerController::class, 'show'])->where('owner', '[0-9]+(-[a-z0-9-]*)?')->name('owners.show');
 Route::view('/cara-transaksi', 'catalog.how')->name('how');
 Route::view('/joki-ml', 'catalog.joki')->name('joki');
 Route::get('/flash-sale', [CatalogController::class, 'flashSale'])->name('flash-sale');
@@ -91,6 +93,7 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
     Route::put('/password', [AdminUserController::class, 'updateOwnPassword'])->middleware('throttle:admin-accounts')->name('password.update');
     Route::post('/profil/foto', [AdminUserController::class, 'updateAvatar'])->middleware('throttle:20,1')->name('avatar.update');
     Route::delete('/profil/foto', [AdminUserController::class, 'destroyAvatar'])->name('avatar.destroy');
+    Route::put('/profil/toko', [OwnerController::class, 'update'])->middleware('throttle:20,1')->name('store-profile.update');
 
     // Every admin: their own game & rental accounts (the controller checks ownership) and the inbox.
     Route::get('/accounts', [AdminController::class, 'accounts'])->name('accounts');
@@ -106,6 +109,13 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
     Route::post('/messages/read-all', [FeedbackController::class, 'markAllRead'])->name('messages.read-all');
     Route::patch('/messages/{message}/read', [FeedbackController::class, 'markRead'])->name('messages.read');
     Route::delete('/messages/{message}', [FeedbackController::class, 'destroy'])->name('messages.destroy');
+
+    // Live chat: the super admin sees every chat, other admins the ones sent to their own store (checked per chat).
+    Route::get('/chat', [ChatController::class, 'adminIndex'])->name('chat');
+    Route::get('/chat/{conversation}', [ChatController::class, 'adminShow'])->name('chat.show');
+    Route::get('/chat/{conversation}/pesan', [ChatController::class, 'adminMessages'])->middleware('throttle:120,1')->name('chat.messages');
+    Route::post('/chat/{conversation}/pesan', [ChatController::class, 'adminReply'])->middleware('throttle:60,1')->name('chat.reply');
+    Route::get('/chat-unread', [ChatController::class, 'adminUnread'])->middleware('throttle:120,1')->name('chat.unread');
 
     // Super admin only: store-wide settings, sales, buyers and the admin team.
     Route::middleware('super-admin')->group(function () {
@@ -128,14 +138,10 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
         Route::get('/admins', [AdminUserController::class, 'index'])->name('admins');
         Route::post('/admins', [AdminUserController::class, 'store'])->middleware('throttle:admin-accounts')->name('admins.store');
         Route::patch('/admins/{user}/role', [AdminUserController::class, 'updateRole'])->middleware('throttle:admin-accounts')->name('admins.role');
+        Route::patch('/admins/{user}/toko', [OwnerController::class, 'toggle'])->name('admins.store-visible');
         Route::put('/admins/{user}', [AdminUserController::class, 'update'])->middleware('throttle:admin-accounts')->name('admins.update');
         Route::put('/admins/{user}/password', [AdminUserController::class, 'resetPassword'])->middleware('throttle:admin-accounts')->name('admins.password');
-        Route::get('/chat', [ChatController::class, 'adminIndex'])->name('chat');
-        Route::get('/chat/{conversation}', [ChatController::class, 'adminShow'])->name('chat.show');
-        Route::get('/chat/{conversation}/pesan', [ChatController::class, 'adminMessages'])->middleware('throttle:120,1')->name('chat.messages');
-        Route::post('/chat/{conversation}/pesan', [ChatController::class, 'adminReply'])->middleware('throttle:60,1')->name('chat.reply');
         Route::delete('/chat/{conversation}', [ChatController::class, 'adminDestroy'])->name('chat.destroy');
-        Route::get('/chat-unread', [ChatController::class, 'adminUnread'])->middleware('throttle:120,1')->name('chat.unread');
         Route::delete('/admins/{user}', [AdminUserController::class, 'destroy'])->middleware('throttle:admin-accounts')->name('admins.destroy');
         Route::get('/buyers', [AdminBuyerController::class, 'index'])->name('buyers');
         Route::post('/buyers/{user}/password', [AdminBuyerController::class, 'resetPassword'])->name('buyers.password');

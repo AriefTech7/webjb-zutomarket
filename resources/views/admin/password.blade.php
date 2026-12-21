@@ -34,6 +34,8 @@
             </div>
         </section>
 
+        @include('admin.store-profile', ['me' => $me])
+
         <form method="POST" action="{{ route('admin.password.update') }}" class="panel space-y-5 p-6">
             @csrf @method('PUT')
             <div>

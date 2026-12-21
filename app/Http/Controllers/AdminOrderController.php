@@ -48,7 +48,7 @@ class AdminOrderController extends Controller
      */
     public function chat(Order $order): RedirectResponse
     {
-        $conversation = ChatConversation::firstOrCreate(['user_id' => $order->user_id]);
+        $conversation = ChatConversation::between($order->user_id, null);
         $titles = $order->items()->pluck('title')->implode(', ');
         $draft = $order->status === 'paid' && $order->isJoki()
             ? 'Halo '.$order->customer_name.', terima kasih sudah membayar joki '.$order->merchant_ref.'. Untuk mulai, kirim kata sandi akun game kamu di chat ini ya. Selama proses joki jangan login ke akun.'

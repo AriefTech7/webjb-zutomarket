@@ -117,20 +117,24 @@
                     </div>
                 @endif
 
-                <div class="mt-5">
-                    <h2 class="mb-2 text-sm font-bold">Spesifikasi akun</h2>
-                    <div class="whitespace-pre-line rounded-xl bg-white/5 p-4 text-sm leading-7 text-slate-300">{{ $account->specifications }}</div>
-                </div>
+                {{-- Only accounts from before the form had a single description. --}}
+                @if ($account->specifications)
+                    <div class="mt-5">
+                        <h2 class="mb-2 text-sm font-bold">Spesifikasi akun</h2>
+                        <div class="whitespace-pre-line rounded-xl bg-white/5 p-4 text-sm leading-7 text-slate-300">{{ $account->specifications }}</div>
+                    </div>
+                @endif
 
                 @if ($account->owner)
-                    <div class="mt-5 inline-flex max-w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 py-2.5 pl-2.5 pr-4">
+                    {{-- Opens the owner's store page, unless a super admin hid it. --}}
+                    <a @if ($account->owner->is_admin && $account->owner->store_visible) href="{{ $account->owner->storeUrl() }}" @endif class="mt-5 inline-flex max-w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 py-2.5 pl-2.5 pr-4 transition hover:border-lime-300/40">
                         @include('layouts.avatar', ['user' => $account->owner, 'class' => 'size-10 shrink-0 rounded-full text-sm'])
                         <div class="min-w-0">
                             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Admin penjual</p>
-                            <p class="truncate text-sm font-black">{{ $account->owner->name }}</p>
+                            <p class="truncate text-sm font-black">{{ $account->owner->storeName() }}</p>
                         </div>
                         <svg class="ml-2 size-5 shrink-0 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Admin resmi" role="img"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM9 12l2 2 4-4" /></svg>
-                    </div>
+                    </a>
                 @endif
 
                 @unless ($account->is_rental)

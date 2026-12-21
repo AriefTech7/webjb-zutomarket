@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+/**
+ * "Owner Resmi": every admin has a public store page with their banner, photo, bio, live chat and accounts for sale
+ * (rentals are only on the rental page).
+ * Admins fill in their own page under Admin > Profil & password; a super admin can hide a page.
+ */
+class OwnerController extends Controller
+{
+    /** /owner/12-nama-toko: the number finds the owner, the rest is only for reading. */
+    public function show(string $owner): View|RedirectResponse
+    {
+        $user = User::storeOwners()->findOrFail((int) $owner);
+        if ($owner !== $user->storeKey()) {
+            return redirect()->to($user->storeUrl());
+        }
+
+        return view('catalog.owner', [
+            'owner' => $user,
+            'accounts' => $user->ownedAccounts()->with('category')->forSale()->where('status', 'available')->latest()->orderByDesc('id')->paginate(12),
+        ]);
+    }
+
+    /** An admin's own store profile. */
+    public function update(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'store_name' => ['nullable', 'string', 'max:50'],
+            'store_owner_name' => ['nullable', 'string', 'max:60'],
+            'store_bio' => ['nullable', 'string', 'max:1000'],
+            // Only real WhatsApp channel links, so a store page cannot send buyers to some other site.
+            'store_channel_url' => ['nullable', 'string', 'max:255', 'regex:#^https://(www\.)?whatsapp\.com/channel/[A-Za-z0-9]+/?$#'],
+            'store_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'remove_banner' => ['nullable', 'boolean'],
+        ], [
+            'store_channel_url.regex' => 'Link saluran harus diawali https://whatsapp.com/channel/...',
+            'store_banner.max' => 'Banner maksimal 10 MB.',
+        ]);
+        $user = $request->user();
+        $old = $user->store_banner_path;
+        $banner = $old;
+        if ($request->hasFile('store_banner')) {
+            $banner = $request->file('store_banner')->store('owners', 'public');
+        } elseif ($request->boolean('remove_banner')) {
+            $banner = null;
+        }
+        $user->forceFill([
+            ...collect($data)->only(['store_name', 'store_owner_name', 'store_bio', 'store_channel_url'])->all(),
+            'store_banner_path' => $banner,
+        ])->save();
+        if ($old && $old !== $banner) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return redirect()->to(route('admin.password').'#toko')->with('success', 'Profil toko disimpan.');
+    }
+
+    /** Super admin: show or hide an admin in "Owner Resmi" and on their page. */
+    public function toggle(User $user): RedirectResponse
+    {
+        abort_unless($user->is_admin, 404);
+        $user->forceFill(['store_visible' => ! $user->store_visible])->save();
+
+        return back()->with('success', $user->storeName().($user->store_visible ? ' tampil di Owner Resmi.' : ' disembunyikan dari Owner Resmi.'));
+    }
+}

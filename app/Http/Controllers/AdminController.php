@@ -243,19 +243,33 @@ class AdminController extends Controller
         return $this->saveAccount($request, $account);
     }
 
+    /**
+     * The address of a new account or category, made from its name; a number is added when it is taken (also by a
+     * deleted account). It never changes afterwards, so links that were already shared keep working.
+     */
+    private function newSlug(string $table, string $name, string $fallback): string
+    {
+        $base = rtrim(Str::limit(Str::slug($name), 150, ''), '-') ?: $fallback;
+        $slug = $base;
+        for ($number = 2; DB::table($table)->where('slug', $slug)->exists(); $number++) {
+            $slug = $base.'-'.$number;
+        }
+
+        return $slug;
+    }
+
     private function saveAccount(Request $request, GameAccount $account): RedirectResponse
     {
-        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('title', ''))]);
         $this->normaliseMoney($request, ['price', 'original_price']);
         $data = $request->validate([
-            'title' => 'required|string|max:150', 'slug' => ['required', 'max:180', Rule::unique('game_accounts')->ignore($account->id)],
+            'title' => 'required|string|max:150',
             'category_id' => 'required|exists:categories,id', 'price' => 'required_unless:is_rental,1|nullable|integer|min:0|max:999999999999',
             'is_rental' => 'nullable|boolean',
             'packages' => 'nullable|array|max:6',
             'packages.*.duration' => 'nullable|string|max:50|required_with:packages.*.price',
             'packages.*.price' => 'nullable|integer|min:0|max:999999999999|required_with:packages.*.duration',
             'ready_estimate_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
-            'description' => 'required|string|max:10000', 'specifications' => 'required|string|max:10000',
+            'description' => 'required|string|max:10000',
             // Instalment sales were discontinued: "Sudah DP" / "Sudah dicicil" only stay on accounts already booked.
             'status' => ['required', Rule::in(['available', 'sold', 'draft', 'rented', ...($account->isBooked() ? GameAccount::BOOKED_STATUSES : [])])],
             'dp_percent' => 'nullable|integer|min:1|max:100',
@@ -263,16 +277,17 @@ class AdminController extends Controller
             'card_note' => 'nullable|string|max:30',
             'use_gateway' => 'sometimes|boolean',
             'owner_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('is_admin', true)],
-            'seller_whatsapp' => ['nullable', 'regex:/^[1-9][0-9]{7,14}$/'],
             'original_price' => ['nullable', 'integer', 'gt:price', 'max:999999999999'],
             'flash_sale_ends_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'main_image' => [$account->exists ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'images' => 'nullable|array|max:6', 'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
             'remove_images' => 'nullable|array', 'remove_images.*' => 'integer',
         ], [
-            'seller_whatsapp.regex' => 'Nomor penjual harus diawali kode negara tanpa tanda +, contoh 6281234567890.',
             'original_price.gt' => 'Harga coret harus lebih besar dari harga jual.',
         ]);
+        // The form has one text; it opened with the old specifications included (GameAccount::fullDescription).
+        $data['specifications'] = '';
+        $data['slug'] = $account->slug ?: $this->newSlug('game_accounts', $data['title'], 'akun');
         if (! empty($data['flash_sale_ends_at'])) {
             $data['flash_sale_ends_at'] = CarbonImmutable::createFromFormat('Y-m-d\TH:i', $data['flash_sale_ends_at'], GameAccount::LOCAL_TIMEZONE)->utc();
         }
@@ -314,6 +329,10 @@ class AdminController extends Controller
         $ownerId = $request->user()->is_super_admin && $request->filled('owner_id')
             ? (int) $request->input('owner_id')
             : ($account->owner_id ?? $request->user()->id);
+        // A number from the time the form still had one belongs to the previous owner, so it does not move along.
+        if ($account->owner_id && $account->owner_id !== $ownerId) {
+            $data['seller_whatsapp'] = null;
+        }
         $newPaths = [];
         $oldMain = $account->main_image;
         try {
@@ -406,8 +425,8 @@ class AdminController extends Controller
     public function saveCategory(Request $request, ?Category $category = null): RedirectResponse
     {
         $category ??= new Category;
-        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('name', ''))]);
-        $data = $request->validate(['name' => ['required', 'string', 'max:100', Rule::unique('categories')->ignore($category->id)], 'slug' => ['required', 'max:120', Rule::unique('categories')->ignore($category->id)]]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:100', Rule::unique('categories')->ignore($category->id)]]);
+        $data['slug'] = $category->slug ?: $this->newSlug('categories', $data['name'], 'kategori');
         $category->fill($data)->save();
 
         return back()->with('success', 'Kategori berhasil disimpan.');

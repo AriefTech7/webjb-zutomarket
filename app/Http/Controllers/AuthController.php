@@ -12,7 +12,8 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate(['username' => ['required', 'string', 'max:50'], 'password' => ['required', 'string']]);
-        if (! Auth::attempt([...$credentials, 'is_admin' => true])) {
+        // "Ingat saya" keeps the admin signed in on this device; without it the session ends as usual.
+        if (! Auth::attempt([...$credentials, 'is_admin' => true], $request->boolean('remember'))) {
             throw ValidationException::withMessages(['username' => 'Username atau password tidak sesuai.']);
         }
         $request->session()->regenerate();

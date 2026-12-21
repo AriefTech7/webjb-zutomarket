@@ -39,6 +39,8 @@
     .admin-link { @apply rounded-xl border border-[#a9c3ff]/15 bg-[#a9c3ff]/5 px-4 py-3 text-sm transition hover:border-lime-300/50 hover:bg-[#a9c3ff]/10; }
     .brand-wordmark { @apply h-auto w-32 max-w-[42vw] shrink-0 md:w-40; }
     .brand-mascot { @apply h-12 w-12 shrink-0 rounded-xl border border-[#a9c3ff]/25 bg-[#a9c3ff]/10 object-contain object-top p-0.5 shadow-lg shadow-[#020617]/50; }
+    /* Owner page without a banner of its own. */
+    .owner-cover { background: radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--color-lime-300) 45%, transparent), transparent 55%), linear-gradient(120deg, color-mix(in srgb, var(--color-lime-300) 30%, #070b1c), #070b1c 70%); }
     .store-hero { @apply border-[#a9c3ff]/20; background: linear-gradient(135deg, #101b42 0%, #0b1128 52%, #141034 100%); }
     .hero-visual { @apply relative min-h-64 overflow-hidden rounded-2xl border border-[#a9c3ff]/20 shadow-2xl shadow-[#020617]/60 sm:min-h-80 lg:min-h-[25rem]; }
     .hero-visual::after { content: ''; @apply pointer-events-none absolute inset-0; background: linear-gradient(90deg, #09112bb3 0%, transparent 55%), linear-gradient(0deg, #070b1c59, transparent 45%); }
@@ -198,6 +200,14 @@ html[data-theme='light'] .bnav { background: #ffffffc7; border-color: #c7d2fe; b
 @keyframes chat-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
 html[data-theme='light'] .chat-avatar { border-color: #ffffff; }
 @media (prefers-reduced-motion: reduce) { .chat-pulse::after { animation: none; } }
+.chat-tabs { display: flex; flex-shrink: 0; gap: 0.4rem; overflow-x: auto; padding: 0.6rem 0.75rem; border-bottom: 1px solid #ffffff1a; scrollbar-width: none; }
+.chat-tabs[hidden] { display: none; }
+.chat-tab { display: flex; min-height: 2.25rem; max-width: 11rem; flex-shrink: 0; align-items: center; gap: 0.4rem; border-radius: 9999px; border: 1px solid #ffffff26; padding: 0 0.85rem; font-size: 0.75rem; font-weight: 700; color: var(--color-slate-300); }
+.chat-tab > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-tab[aria-pressed='true'] { border-color: var(--color-lime-300); background: color-mix(in srgb, var(--color-lime-300) 15%, transparent); color: var(--color-lime-300); }
+.chat-tab-count { min-width: 1.1rem; border-radius: 9999px; background: var(--color-rose-400); padding: 0 0.3rem; color: #fff; font-size: 10px; font-weight: 800; line-height: 1.1rem; text-align: center; }
+html[data-theme='light'] .chat-tabs { border-color: #c7d2fe; }
+html[data-theme='light'] .chat-tab { border-color: #c7d2fe; }
 html[data-theme='light'] .chat-panel { background: #ffffff; border-color: #c7d2fe; }
 html[data-theme='light'] .chat-bubble { background: #eef2ff; }
 html[data-theme='light'] .chat-msg.is-mine .chat-bubble { color: #ffffff; }
@@ -404,3 +414,57 @@ html[data-accent='deepskyblue'][data-theme='light'] body { background-color: #ee
 html[data-accent='deepskyblue'][data-theme='light'] :is([class*='bg-[#0b1230]'], [class*='bg-[#0b1431]']) { background-color: #e3f5fc; }
 html[data-accent='deepskyblue'][data-theme='light'] :is(.panel, .joki-card, .joki-icon, [class*='border-[#a9c3ff]']) { border-color: #b8e6f8; }
 html[data-accent='deepskyblue'][data-theme='light'] .store-hero { background: linear-gradient(135deg, #e0f5fd 0%, #f4fbff 52%, #e6f3ff 100%); border-color: #b8e6f8; }
+
+/*
+ * Admin sign-in (auth/login): form on the left, mascot in a bright circle on the right. The page looks the same in the
+ * light theme, so it has its own colours; doubled class names win from the theme rules that repaint .field.
+ */
+.login { --login-accent: #00bfff; position: relative; display: flex; min-height: 100dvh; align-items: center; justify-content: center; overflow: hidden; padding: 1rem; color: #fff; background: radial-gradient(circle at 88% 8%, #00bfff73, transparent 42%), radial-gradient(circle at 12% 96%, #00bfff4d, transparent 40%), #04121f; }
+.login-lines { position: absolute; top: 0; height: 100%; width: min(38vw, 30rem); color: #ffffff38; }
+.login-lines-left { left: -7rem; }
+.login-lines-right { right: -7rem; transform: scaleX(-1); }
+.login-card { position: relative; width: 100%; max-width: 68rem; border-radius: 0.5rem; padding: 1.25rem 1.25rem 2rem; background: radial-gradient(circle at 0% 0%, #00bfff40, transparent 38%), #050d18; box-shadow: 0 40px 90px -30px #000; }
+/* A white line that keeps running around the edge of the card: a turning conic gradient, masked down to a 2px ring. */
+@property --login-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.login-card::before { content: ''; position: absolute; inset: -2px; border-radius: calc(0.5rem + 2px); padding: 2px; pointer-events: none; background: conic-gradient(from var(--login-angle), #ffffff24 0 62%, #ffffff 92%, #ffffff24 94%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: login-line 5s linear infinite; }
+@keyframes login-line { to { --login-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .login-card::before { animation: none; background: #ffffff73; } }
+.login-top img { width: 7rem; height: auto; }
+/* The light sweep of the site header's logo, plus a livelier float; the whole link moves so the sweep stays on the letters. */
+.login .logo-shine { animation: login-logo 3.5s ease-in-out infinite; }
+.login .logo-shine > img { animation: none; }
+@keyframes login-logo { 0%, 100% { transform: none; filter: drop-shadow(0 0 2px #00bfff40); } 50% { transform: translateY(-5px) rotate(-1.5deg) scale(1.04); filter: drop-shadow(0 6px 14px #00bfffcc); } }
+@media (prefers-reduced-motion: reduce) { .login .logo-shine { animation: none; } }
+.login-body { display: grid; gap: 1.25rem; }
+.login-form { width: 100%; max-width: 24rem; margin: 0 auto; }
+.login-form h1 { text-align: center; font-size: 1.6rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--login-accent); }
+.login-sub { margin-top: 0.5rem; text-align: center; font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
+.login-letter { display: inline-block; white-space: pre; animation: login-wave 3s ease-in-out calc(var(--i) * 0.06s) infinite; }
+@keyframes login-wave { 0%, 30%, 100% { transform: none; color: #e2e8f0; } 12% { transform: translateY(-0.4rem); color: var(--login-accent); } }
+@media (prefers-reduced-motion: reduce) { .login-letter { animation: none; } }
+.login-form > label { display: block; margin: 1.1rem 0 0.45rem; font-size: 0.9rem; font-weight: 800; }
+.login.login .field.field { border: 1.5px solid var(--login-accent); border-radius: 9999px; background: #00bfff14; padding-left: 1.25rem; color: #fff; color-scheme: dark; }
+.login.login .field.field::placeholder { color: #8fa3b8; }
+.login.login .field.field:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 100px #06202f inset; }
+.login-form [data-password-toggle], .login-form [data-password-toggle]:hover { color: #fff; }
+.login-options { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; font-size: 0.8rem; font-weight: 700; }
+.login-options label { display: flex; min-height: 2.75rem; cursor: pointer; align-items: center; gap: 0.5rem; }
+.login-options input { width: 1.05rem; height: 1.05rem; accent-color: var(--login-accent); }
+.login.login .login-options input { color-scheme: dark; }
+.login-options button { min-height: 2.75rem; cursor: pointer; color: var(--login-accent); }
+.login-options button:hover { text-decoration: underline; }
+.login-help { margin-bottom: 0.75rem; border-radius: 1rem; background: #00bfff1f; padding: 0.7rem 1rem; font-size: 0.8rem; line-height: 1.5; color: #dbeafe; }
+.login-submit { width: 100%; min-height: 3.1rem; cursor: pointer; border-radius: 9999px; border: 2px solid #8be2ff; background: var(--login-accent); font-weight: 900; letter-spacing: 0.04em; color: #04121f; transition: background 0.2s ease, box-shadow 0.2s ease; }
+.login-submit:hover { background: #5dd6ff; box-shadow: 0 12px 30px -10px var(--login-accent); }
+.login-art { display: flex; order: -1; justify-content: center; margin-top: 0.75rem; }
+.login-circle { position: relative; width: 9rem; aspect-ratio: 1; flex-shrink: 0; overflow: hidden; border-radius: 9999px; background: radial-gradient(circle at 50% 30%, #7fe0ff, var(--login-accent) 60%); }
+.login-circle img { position: absolute; top: 7%; left: -17%; width: 124%; max-width: none; height: auto; }
+@media (min-width: 64rem) {
+    .login { padding: 2.5rem; }
+    .login-card { padding: 1.75rem 3rem 3.5rem; }
+    .login-top img { width: 9rem; }
+    .login-body { grid-template-columns: 1fr 1.05fr; align-items: center; gap: 3rem; margin-top: 1rem; }
+    .login-art { order: 0; margin-top: 0; }
+    .login-circle { width: min(26rem, 34vw); }
+    .login-form h1 { font-size: 1.9rem; }
+}
