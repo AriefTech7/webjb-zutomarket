@@ -126,14 +126,14 @@ class GameAccount extends Model
     }
 
     /**
-     * Accounts this admin may see and edit in the admin area: all for the super admin, otherwise their own.
+     * Accounts this admin may see and edit in the admin area: all for the super admin, otherwise their own accounts for sale.
      *
      * @param  Builder<self>  $query
      */
     public function scopeManageableBy(Builder $query, User $admin): void
     {
         if (! $admin->is_super_admin) {
-            $query->where('owner_id', $admin->id);
+            $query->where('owner_id', $admin->id)->where('is_rental', false);
         }
     }
 
