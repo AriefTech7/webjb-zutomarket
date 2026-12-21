@@ -63,14 +63,14 @@ class AdminOwnershipTest extends TestCase
         $alice = User::factory()->regularAdmin()->create();
         $this->actingAs($alice);
 
-        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts'] as $page) {
+        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts', '/admin/messages'] as $page) {
             $this->get($page)->assertForbidden();
         }
         $this->put('/admin/settings', ['store_name' => 'Dibajak', 'whatsapp_number' => '6281234567890', 'whatsapp_default_message' => 'x'])->assertForbidden();
-        foreach (['/admin', '/admin/accounts', '/admin/rentals', '/admin/messages'] as $page) {
+        foreach (['/admin', '/admin/accounts', '/admin/rentals'] as $page) {
             $this->get($page)->assertOk();
         }
-        $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertSee('Akun game');
+        $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertDontSee('Pesan masuk')->assertSee('Akun game');
     }
 
     public function test_the_super_admin_manages_every_account(): void

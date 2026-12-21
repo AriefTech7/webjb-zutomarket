@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,15 +33,20 @@ class OwnerController extends Controller
     /** An admin's own store profile. */
     public function update(Request $request): RedirectResponse
     {
+        if (is_string($request->input('store_whatsapp')) && preg_match('/^[0-9+() .\-]+$/', $request->input('store_whatsapp'))) {
+            $request->merge(['store_whatsapp' => Report::normaliseWhatsapp($request->input('store_whatsapp'))]);
+        }
         $data = $request->validate([
             'store_name' => ['nullable', 'string', 'max:50'],
             'store_owner_name' => ['nullable', 'string', 'max:60'],
             'store_bio' => ['nullable', 'string', 'max:1000'],
+            'store_whatsapp' => ['nullable', 'string', 'regex:/^[1-9][0-9]{8,14}$/'],
             // Only real WhatsApp channel links, so a store page cannot send buyers to some other site.
             'store_channel_url' => ['nullable', 'string', 'max:255', 'regex:#^https://(www\.)?whatsapp\.com/channel/[A-Za-z0-9]+/?$#'],
             'store_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'remove_banner' => ['nullable', 'boolean'],
         ], [
+            'store_whatsapp.regex' => 'Nomor WhatsApp tidak valid. Contoh: 081234567890',
             'store_channel_url.regex' => 'Link saluran harus diawali https://whatsapp.com/channel/...',
             'store_banner.max' => 'Banner maksimal 10 MB.',
         ]);
@@ -53,7 +59,7 @@ class OwnerController extends Controller
             $banner = null;
         }
         $user->forceFill([
-            ...collect($data)->only(['store_name', 'store_owner_name', 'store_bio', 'store_channel_url'])->all(),
+            ...collect($data)->only(['store_name', 'store_owner_name', 'store_bio', 'store_whatsapp', 'store_channel_url'])->all(),
             'store_banner_path' => $banner,
         ])->save();
         if ($old && $old !== $banner) {

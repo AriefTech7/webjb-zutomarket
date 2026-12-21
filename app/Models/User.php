@@ -94,6 +94,14 @@ class User extends Authenticatable
         return $this->store_banner_path ? Storage::disk('public')->url($this->store_banner_path) : null;
     }
 
+    /** "Hubungi Owner" on the store page when the owner filled in a number; without one it opens the live chat. */
+    public function storeWhatsappUrl(): ?string
+    {
+        return $this->store_whatsapp
+            ? 'https://wa.me/'.$this->store_whatsapp.'?text='.rawurlencode('Halo '.$this->storeName().', saya lihat tokomu di ZutoMarket: '.$this->storeUrl())
+            : null;
+    }
+
     /** Whose live chat "Hubungi Owner" opens (?toko=): a super admin's store is the main store, 0. */
     public function chatKey(): int
     {

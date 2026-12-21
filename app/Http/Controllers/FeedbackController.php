@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Kritik & saran: the public form stores the message; admins read it in Admin > Pesan masuk.
+ * Kritik & saran: the public form stores the message; the super admin reads it in Admin > Pesan masuk.
  */
 class FeedbackController extends Controller
 {

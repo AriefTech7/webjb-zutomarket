@@ -69,7 +69,7 @@
                 </table>
             </section>
 
-            <div class="grid gap-5 md:grid-cols-2">
+            <div class="grid gap-5 {{ auth()->user()->is_super_admin ? 'md:grid-cols-2' : '' }}">
                 {{-- Running flash sales. --}}
                 <section class="panel flex flex-col p-5" aria-labelledby="flash-title">
                     <div class="flex items-center justify-between gap-3">
@@ -94,6 +94,7 @@
                     </ul>
                 </section>
 
+                @if (auth()->user()->is_super_admin)
                 {{-- Latest feedback messages. --}}
                 <section class="panel flex flex-col p-5" aria-labelledby="inbox-title">
                     <div class="flex items-center justify-between gap-3">
@@ -117,6 +118,7 @@
                         @endforelse
                     </ul>
                 </section>
+                @endif
             </div>
 
             {{-- Headline numbers. --}}
