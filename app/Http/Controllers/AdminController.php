@@ -58,7 +58,7 @@ class AdminController extends Controller
             ])
                 ->orderByDesc('accounts_count')->get()->where('accounts_count', '>', 0)->take(5)->values(),
             'flashSales' => GameAccount::onFlashSale()->manageableBy($request->user())->orderBy('flash_sale_ends_at')->limit(4)->get(),
-            'latestMessages' => FeedbackMessage::latest()->limit(4)->get(),
+            'latestMessages' => $request->user()->is_super_admin ? FeedbackMessage::latest()->limit(4)->get() : collect(),
             'accounts' => GameAccount::with(['category', 'owner'])->manageableBy($request->user())->latest()->limit(5)->get(),
         ]);
     }

@@ -30,9 +30,13 @@
                 @php($viewer = auth()->user())
                 {{-- Admins have no buyer chat: on their own page the button opens their Live chat menu. --}}
                 @php($canChat = ! $viewer?->is_admin)
-                @if ($canChat || $viewer->is($owner) || $viewer->is_super_admin || $owner->store_channel_url)
+                @php($whatsapp = $owner->storeWhatsappUrl())
+                @if ($whatsapp || $canChat || $viewer->is($owner) || $viewer->is_super_admin || $owner->store_channel_url)
                     <div class="mt-5 flex flex-wrap gap-2.5">
-                        @if ($canChat)
+                        @if ($whatsapp)
+                            <a class="btn min-h-11 rounded-full px-5" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z" /></svg>Hubungi Owner</a>
+                        @elseif ($canChat)
                             <button type="button" class="btn min-h-11 rounded-full px-5" data-chat-owner="{{ $owner->chatKey() }}" data-chat-owner-name="{{ $owner->storeName() }}" data-chat-owner-online="{{ $owner->isOnline() ? '1' : '0' }}">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z" /></svg>Hubungi Owner</button>
                         @elseif ($viewer->is($owner) || $viewer->is_super_admin)

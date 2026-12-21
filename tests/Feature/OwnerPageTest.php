@@ -83,6 +83,19 @@ class OwnerPageTest extends TestCase
         $this->assertNull($admin->refresh()->store_banner_path);
         Storage::disk('public')->assertMissing($banner);
 
+        // The number is stored as 62…; "Hubungi Owner" opens it instead of the live chat.
+        $this->get($admin->storeUrl())->assertDontSee('wa.me/62812', false);
+        $this->put('/admin/profil/toko', ['store_whatsapp' => '0812-3456 7890'])->assertSessionHasNoErrors();
+        $this->assertSame('6281234567890', $admin->refresh()->store_whatsapp);
+        $this->app['auth']->logout();
+        $this->get($admin->storeUrl())->assertOk()->assertSee('https://wa.me/6281234567890?text=Halo%20Opal', false)->assertSee('Hubungi Owner')->assertDontSee('data-chat-owner=', false);
+        $this->actingAs($admin)->get('/admin/password')->assertSee('value="6281234567890"', false);
+        foreach (['12345', 'nomor saya', '08123456789012345'] as $wrong) {
+            $this->put('/admin/profil/toko', ['store_whatsapp' => $wrong])->assertSessionHasErrors('store_whatsapp');
+        }
+        $this->put('/admin/profil/toko', ['store_whatsapp' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($admin->refresh()->store_whatsapp);
+
         // Only WhatsApp channel links and images.
         $this->put('/admin/profil/toko', ['store_channel_url' => 'https://situs-palsu.com/channel/x'])->assertSessionHasErrors('store_channel_url');
         $this->put('/admin/profil/toko', ['store_channel_url' => 'javascript:alert(1)'])->assertSessionHasErrors('store_channel_url');
