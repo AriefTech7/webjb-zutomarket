@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactLink;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -84,5 +85,19 @@ class AdminManagementTest extends TestCase
 
         $this->post('/admin/logout');
         $this->get('/admin/password')->assertRedirect('/admin/login');
+    }
+
+    public function test_admin_login_page_and_remember_me(): void
+    {
+        ContactLink::create(['group' => 'social', 'title' => 'IG Zuto', 'value' => 'https://instagram.com/zuto', 'sort_order' => 1]);
+        User::factory()->create(['username' => 'bos', 'password' => 'rahasia123']);
+        $this->get('/admin/login')->assertOk()->assertSee('name="remember"', false)->assertSee('zuto-maskot.webp', false)->assertDontSee('data-theme-toggle', false)
+            ->assertSee('href="https://instagram.com/zuto" target="_blank" rel="noopener noreferrer"', false);
+        $this->from('/admin/login')->followingRedirects()->post('/admin/login', ['username' => 'bos', 'password' => 'salah'])->assertSee('Username atau password tidak sesuai.')->assertSee('value="bos"', false);
+
+        $cookie = auth()->guard()->getRecallerName();
+        $this->post('/admin/login', ['username' => 'bos', 'password' => 'rahasia123'])->assertRedirect(route('admin.dashboard'))->assertCookieMissing($cookie);
+        auth()->logout();
+        $this->post('/admin/login', ['username' => 'bos', 'password' => 'rahasia123', 'remember' => '1'])->assertRedirect(route('admin.dashboard'))->assertCookie($cookie);
     }
 }

@@ -894,9 +894,10 @@ class CatalogTest extends TestCase
         $this->get('/katalog?penjual=lain')->assertSessionHasErrors('penjual');
     }
 
-    public function test_every_page_has_the_theme_toggle_and_sets_the_theme_before_styles_load(): void
+    public function test_pages_have_the_theme_toggle_and_set_the_theme_before_styles_load(): void
     {
-        foreach (['/', '/joki-ml', '/admin/login'] as $path) {
+        // Not the admin sign-in page: that design is always dark.
+        foreach (['/', '/joki-ml', '/masuk'] as $path) {
             $html = $this->get($path)->assertOk()->assertSee('data-theme-toggle', false)->getContent();
 
             $this->assertLessThan(strpos($html, '/build/assets/'), strpos($html, "localStorage.getItem('zutomarket-theme')"));
