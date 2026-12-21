@@ -14,7 +14,7 @@ class OwnerPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_lists_owners_with_products_most_first(): void
+    public function test_home_lists_every_visible_owner_most_products_first(): void
     {
         $small = User::factory()->regularAdmin()->create(['name' => 'Toko Kecil']);
         $big = User::factory()->regularAdmin()->create(['name' => 'Toko Besar']);
@@ -27,12 +27,13 @@ class OwnerPageTest extends TestCase
         // The super admin is the store itself: a page, but no place in the strip.
         $super = User::factory()->create(['name' => 'Zuto Pusat']);
         GameAccount::factory()->count(4)->create(['owner_id' => $super->id]);
-        // Rentals are not on store pages, so they neither count nor list an owner.
+        // Rentals are not on store pages, so they do not count.
         GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
         GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
-        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee($big->storeUrl(), false);
-        $this->assertSame(['Toko Besar', 'Toko Kecil'], $response->viewData('owners')->pluck('name')->all());
+        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee($big->storeUrl(), false);
+        $this->assertSame(['Toko Besar', 'Toko Kecil', 'Toko Habis', 'Toko Rental'], $response->viewData('owners')->pluck('name')->all());
+        $this->get($soldOut->storeUrl())->assertOk()->assertSee('Belum ada produk yang tersedia di toko ini.');
         $this->get($super->storeUrl())->assertOk()->assertSee('4 produk tersedia');
         // Right above "Produk Terjual".
         $response->assertSeeInOrder(['id="home-available"', 'id="home-owners"', 'id="home-sold"'], false);
