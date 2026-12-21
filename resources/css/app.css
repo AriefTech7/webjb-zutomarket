@@ -487,10 +487,9 @@ html[data-accent='deepskyblue'][data-theme='light'] .store-hero { background: li
 .owner-scene-key:nth-child(3) { animation-delay: 2s; }
 .owner-scene-key:nth-child(4) { animation-delay: 3s; }
 .owner-scene-star { position: absolute; width: 5px; height: 5px; border-radius: 9999px; background: var(--color-lime-300); animation: owner-star 4s ease-in-out infinite; }
-.owner-scene-item { position: absolute; left: 0; top: 0; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid color-mix(in srgb, var(--tint) 60%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--tint) 18%, #0a1730); offset-path: path('M32 145.8A200 62 -8 1 1 428 90.2A200 62 -8 1 1 32 145.8Z'); offset-rotate: 0deg; animation: owner-orbit 20s linear infinite; }
-.owner-scene-item svg { width: 24px; height: 24px; fill: none; stroke: var(--tint); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-html[data-theme='light'] .owner-scene-item { background: color-mix(in srgb, var(--tint) 16%, #ffffff); }
-html[data-theme='light'] .owner-scene-item svg { stroke: color-mix(in srgb, var(--tint) 65%, #0f172a); }
+.owner-scene-item { position: absolute; left: 0; top: 0; display: block; width: 46px; height: 46px; overflow: hidden; border: 2px solid #ffffffe6; border-radius: 14px; background: #0a1730; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 45%, transparent), 0 6px 16px color-mix(in srgb, var(--tint) 40%, transparent); offset-path: path('M32 145.8A200 62 -8 1 1 428 90.2A200 62 -8 1 1 32 145.8Z'); offset-rotate: 0deg; animation: owner-orbit 20s linear infinite; }
+.owner-scene-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html[data-theme='light'] .owner-scene-item { border-color: #fff; }
 html[data-theme='light'] .owner-scene-pad { filter: drop-shadow(0 12px 14px #1e3a8a40); }
 /* The far half of the orbit (top) is small and behind the controller, the near half (bottom) is large and in front. */
 @keyframes owner-orbit {

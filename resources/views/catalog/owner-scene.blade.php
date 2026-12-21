@@ -35,13 +35,13 @@
             <image class="owner-scene-sticker" href="{{ asset('images/zuto-logo.webp') }}" x="16" y="126" width="82" height="64" />
         </svg>
         @foreach ([
-            ['#38d6ff', 'M6 4h12l3.5 5L12 20.5 2.5 9 6 4ZM2.5 9h19M9 9l3 11.5L15 9l-3-5-3 5'],
-            ['#ffc94a', 'M3.5 18.5h17M4 15.5 3 6.5l5 3.8L12 4l4 6.3 5-3.8-1 9H4Z'],
-            ['#ff6fae', 'M13 2.5 5 13.5h6l-1 8 8-11h-6l1-8Z'],
-            ['#a98bff', 'M7.5 3.5h9v6a4.5 4.5 0 0 1-9 0v-6ZM7.5 5.5H4a3.5 3.5 0 0 0 3.7 4M16.5 5.5H20a3.5 3.5 0 0 1-3.7 4M12 14v4M8 20.5h8'],
-            ['#4be0a4', 'M12 21.5s7.5-3.8 7.5-9.5V5.5L12 2.8 4.5 5.5V12c0 5.7 7.5 9.5 7.5 9.5ZM9 12l2.2 2.2L15.2 10'],
-        ] as [$tint, $path])
-            <span class="owner-scene-item" style="--tint:{{ $tint }};animation-delay:{{ -4 * $loop->index }}s"><svg viewBox="0 0 24 24" focusable="false"><path d="{{ $path }}" /></svg></span>
+            ['#ff9a3c', 'free-fire.jpg', 'Free Fire'],
+            ['#ffc94a', 'pubg-mobile.jpg', 'PUBG Mobile'],
+            ['#38d6ff', 'mobile-legends.jpg', 'Mobile Legends'],
+            ['#ff4655', 'valorant.svg', 'Valorant'],
+            ['#4be0a4', 'efootball.jpg', 'eFootball'],
+        ] as [$tint, $file, $game])
+            <span class="owner-scene-item" style="--tint:{{ $tint }};animation-delay:{{ -4 * $loop->index }}s"><img src="{{ asset('images/games/'.$file) }}" alt="{{ $game }}" width="46" height="46" decoding="async"></span>
         @endforeach
     </div>
 </div>
