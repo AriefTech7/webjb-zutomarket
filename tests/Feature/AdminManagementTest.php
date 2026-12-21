@@ -108,10 +108,10 @@ class AdminManagementTest extends TestCase
         $update = 'action="'.route('admin.admins.update', $super).'"';
 
         $this->actingAs($super)->get('/admin/admins')->assertOk()->assertSee('Daftar admin (1)')->assertSee('staf')->assertDontSee($update, false);
-        $this->get('/admin/password')->assertOk()->assertSee('Data akun')->assertSee($update, false)->assertSee('Owner Resmi: tampil');
+        $this->get('/admin/password')->assertOk()->assertSee('Data akun')->assertSee($update, false)->assertSee('Halaman toko: tampil')->assertDontSee('Owner Resmi');
         $this->from('/admin/password')->patch(route('admin.admins.store-visible', $super))->assertRedirect('/admin/password');
         // actingAs keeps the object it was given; a real request loads the admin again.
-        $this->actingAs($super->refresh())->get('/admin/password')->assertSee('Owner Resmi: disembunyikan');
+        $this->actingAs($super->refresh())->get('/admin/password')->assertSee('Halaman toko: disembunyikan');
 
         $data = ['name' => 'Zuto', 'username' => 'zuto', 'email' => 'zuto@example.com'];
         $this->from('/admin/password')->followingRedirects()->put(route('admin.admins.update', $super), $data + ['current_password' => 'salah'])->assertSee('Password kamu salah.');
@@ -119,6 +119,6 @@ class AdminManagementTest extends TestCase
         $this->assertSame('zuto', $super->refresh()->username);
 
         // Regular admins cannot change these, so they do not see them.
-        $this->actingAs($staff)->get('/admin/password')->assertOk()->assertDontSee('Data akun')->assertDontSee('Owner Resmi: ');
+        $this->actingAs($staff)->get('/admin/password')->assertOk()->assertDontSee('Data akun')->assertDontSee('Halaman toko: ')->assertSee('Profil toko (Owner Resmi)');
     }
 }

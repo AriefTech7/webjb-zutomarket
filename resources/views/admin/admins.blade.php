@@ -2,29 +2,26 @@
 @section('title', 'Owner Web')
 @section('admin-title', 'Owner Web')
 @section('admin-content')
-    <p class="muted mb-5"><strong class="text-white">Admin</strong> hanya bisa melihat dan mengedit akun game miliknya sendiri. <strong class="text-white">Super admin</strong> bisa mengubah semua data toko dan mengatur admin. Buat akun admin hanya untuk orang yang dipercaya. Admin baru login di <strong>{{ route('login') }}</strong> memakai username dan password.</p>
-
-    <details class="mb-8" @if ($errors->hasAny(['name', 'username', 'email', 'password']) || old('username')) open @endif>
-        <summary class="btn inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+    {{-- A refused form opens again. Refused edits of an existing admin keep their errors in a bag of their own. --}}
+    @php($creating = $errors->hasAny(['name', 'username', 'email', 'password']) || ($errors->has('current_password') && old('username')))
+    <div class="mb-8" data-expand-group>
+        <button type="button" class="btn" data-expand="create-admin" aria-controls="create-admin" aria-expanded="{{ $creating ? 'true' : 'false' }}">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>Buat akun admin
-        </summary>
-        <form method="POST" action="{{ route('admin.admins.store') }}" class="panel mt-4 grid gap-4 p-5 md:grid-cols-2 md:p-6">
+        </button>
+        <form id="create-admin" method="POST" action="{{ route('admin.admins.store') }}" class="panel mt-4 p-5 md:p-6" @unless ($creating) hidden @endunless>
             @csrf
-            <div><label class="label" for="admin-name">Nama</label><input id="admin-name" class="field" name="name" value="{{ old('name') }}" maxlength="50" required autocomplete="off" placeholder="Contoh: Admin Rental"></div>
-            <div><label class="label" for="admin-username">Username</label><input id="admin-username" class="field" name="username" value="{{ old('username') }}" minlength="3" maxlength="50" required autocomplete="off" placeholder="Contoh: admin2">
-                <p class="muted mt-2 text-xs">Huruf, angka, - atau _. Dipakai untuk login.</p></div>
-            <div class="md:col-span-2"><label class="label" for="admin-email">Email</label><input id="admin-email" class="field" type="email" name="email" value="{{ old('email') }}" maxlength="255" required autocomplete="off" placeholder="admin2@contoh.com"></div>
-            <div><label class="label" for="admin-password">Password admin baru</label>@include('auth.partials.password-field', ['id' => 'admin-password', 'name' => 'password', 'autocomplete' => 'new-password', 'minlength' => 8])
-                <p class="muted mt-2 text-xs">Minimal 8 karakter.</p></div>
-            <div><label class="label" for="admin-password-confirmation">Ulangi password</label>@include('auth.partials.password-field', ['id' => 'admin-password-confirmation', 'name' => 'password_confirmation', 'autocomplete' => 'new-password', 'minlength' => 8])</div>
-            <div class="md:col-span-2 rounded-xl border border-amber-300/30 bg-amber-300/5 p-4">
-                <label class="label" for="admin-current-password">Password kamu (konfirmasi)</label>
-                @include('auth.partials.password-field', ['id' => 'admin-current-password', 'name' => 'current_password', 'autocomplete' => 'current-password'])
-                <p class="muted mt-2 text-xs">Untuk memastikan yang membuat akun ini memang kamu.</p>
+            <h2 class="mb-4 text-lg font-bold">Akun admin baru</h2>
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div><label class="label text-xs" for="admin-name">Nama</label><input id="admin-name" class="field min-h-12" name="name" value="{{ $creating ? old('name') : '' }}" maxlength="50" required autocomplete="off" placeholder="Contoh: Admin Rental"></div>
+                <div><label class="label text-xs" for="admin-username">Username (untuk login)</label><input id="admin-username" class="field min-h-12" name="username" value="{{ $creating ? old('username') : '' }}" minlength="3" maxlength="50" required autocomplete="off" placeholder="Huruf, angka, - atau _"></div>
+                <div class="md:col-span-2 xl:col-span-1"><label class="label text-xs" for="admin-email">Email</label><input id="admin-email" class="field min-h-12" type="email" name="email" value="{{ $creating ? old('email') : '' }}" maxlength="255" required autocomplete="off" placeholder="admin2@contoh.com"></div>
+                <div><label class="label text-xs" for="admin-password">Password admin baru</label>@include('auth.partials.password-field', ['id' => 'admin-password', 'name' => 'password', 'autocomplete' => 'new-password', 'minlength' => 8, 'placeholder' => 'Minimal 8 karakter'])</div>
+                <div><label class="label text-xs" for="admin-password-confirmation">Ulangi password</label>@include('auth.partials.password-field', ['id' => 'admin-password-confirmation', 'name' => 'password_confirmation', 'autocomplete' => 'new-password', 'minlength' => 8, 'placeholder' => 'Ketik sekali lagi'])</div>
+                <div class="md:col-span-2 xl:col-span-1"><label class="label text-xs" for="admin-current-password">Password kamu (konfirmasi)</label>@include('auth.partials.password-field', ['id' => 'admin-current-password', 'name' => 'current_password', 'autocomplete' => 'current-password', 'placeholder' => 'Password akunmu sendiri'])</div>
             </div>
-            <div class="md:col-span-2"><button class="btn">Buat akun admin</button></div>
+            <div class="mt-5 flex flex-wrap gap-2"><button class="btn">Buat akun</button><button type="button" class="btn-secondary" data-expand-close>Batal</button></div>
         </form>
-    </details>
+    </div>
 
     <h2 class="text-lg font-bold">Daftar admin ({{ $admins->count() }})</h2>
     <p class="muted mb-3 mt-1">Akunmu sendiri ada di <a class="font-bold text-lime-300 hover:underline" href="{{ route('admin.password') }}">Profil &amp; password</a>.</p>
@@ -50,7 +47,7 @@
                     <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
                         <form method="POST" action="{{ route('admin.admins.store-visible', $admin) }}">
                             @csrf @method('PATCH')
-                            <button class="btn-secondary w-full {{ $admin->store_visible ? 'text-emerald-300' : 'text-slate-400' }}" title="Klik untuk {{ $admin->store_visible ? 'menyembunyikan' : 'menampilkan' }} toko ini">Owner Resmi: {{ $admin->store_visible ? 'tampil' : 'disembunyikan' }}</button>
+                            <button class="btn-secondary w-full {{ $admin->store_visible ? 'text-emerald-300' : 'text-slate-400' }}" title="Klik untuk {{ $admin->store_visible ? 'menyembunyikan' : 'menampilkan' }} toko ini">{{ $admin->is_super_admin ? 'Halaman toko' : 'Owner Resmi' }}: {{ $admin->store_visible ? 'tampil' : 'disembunyikan' }}</button>
                         </form>
                         <button type="button" class="btn-secondary aria-expanded:border-lime-300 aria-expanded:text-lime-300" data-expand="admin-{{ $admin->id }}-edit" aria-controls="admin-{{ $admin->id }}-edit" aria-expanded="{{ $openForm === 'edit' ? 'true' : 'false' }}">Edit</button>
                         <button type="button" class="btn-secondary aria-expanded:border-lime-300 aria-expanded:text-lime-300" data-expand="admin-{{ $admin->id }}-password" aria-controls="admin-{{ $admin->id }}-password" aria-expanded="{{ $openForm === 'password' ? 'true' : 'false' }}">Ganti password</button>

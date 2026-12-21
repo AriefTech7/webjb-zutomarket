@@ -2,10 +2,10 @@
 <form id="toko" method="POST" action="{{ route('admin.store-profile.update') }}" enctype="multipart/form-data" class="panel scroll-mt-28 space-y-5 p-6">
     @csrf @method('PUT')
     <div>
-        <h2 class="text-lg font-black">Profil toko (Owner Resmi)</h2>
-        <p class="muted mt-1">Tampil di beranda dan di <a class="font-bold text-lime-300 hover:underline" href="{{ $me->storeUrl() }}" target="_blank" rel="noopener">halaman tokomu</a>, lengkap dengan akun yang kamu jual. Tombol "Hubungi Owner" masuk ke menu <a class="font-bold text-lime-300 hover:underline" href="{{ route('admin.chat') }}">Live chat</a> milikmu. Semua kolom boleh dikosongkan.</p>
+        <h2 class="text-lg font-black">Profil toko{{ $me->is_super_admin ? '' : ' (Owner Resmi)' }}</h2>
+        <p class="muted mt-1">Tampil di {{ $me->is_super_admin ? '' : 'beranda dan di ' }}<a class="font-bold text-lime-300 hover:underline" href="{{ $me->storeUrl() }}" target="_blank" rel="noopener">halaman tokomu</a>, lengkap dengan akun yang kamu jual. Tombol "Hubungi Owner" masuk ke menu <a class="font-bold text-lime-300 hover:underline" href="{{ route('admin.chat') }}">Live chat</a> milikmu. Semua kolom boleh dikosongkan.</p>
         @unless ($me->store_visible)
-            <p class="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/5 p-3 text-xs text-amber-200">Tokomu sedang disembunyikan oleh super admin.</p>
+            <p class="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/5 p-3 text-xs text-amber-200">Tokomu sedang disembunyikan{{ $me->is_super_admin ? '' : ' oleh super admin' }}.</p>
         @endunless
         @include('admin.store-link', ['owner' => $me, 'class' => 'mt-4'])
     </div>

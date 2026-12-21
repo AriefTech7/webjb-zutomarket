@@ -8,7 +8,7 @@
         </div>
         <form method="POST" action="{{ route('admin.admins.store-visible', $me) }}">
             @csrf @method('PATCH')
-            <button class="btn-secondary {{ $me->store_visible ? 'text-emerald-300' : 'text-slate-400' }}" title="Klik untuk {{ $me->store_visible ? 'menyembunyikan' : 'menampilkan' }} tokomu">Owner Resmi: {{ $me->store_visible ? 'tampil' : 'disembunyikan' }}</button>
+            <button class="btn-secondary {{ $me->store_visible ? 'text-emerald-300' : 'text-slate-400' }}" title="Klik untuk {{ $me->store_visible ? 'menyembunyikan' : 'menampilkan' }} tokomu">Halaman toko: {{ $me->store_visible ? 'tampil' : 'disembunyikan' }}</button>
         </form>
     </div>
     @if ($bag->any())
