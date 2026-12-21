@@ -100,10 +100,6 @@
             </div>
         </section>
 
-        @if ($owners->isNotEmpty())
-            @include('catalog.owner-strip', ['owners' => $owners])
-        @endif
-
         @if ($rentals->isNotEmpty())
             <section class="mt-12" aria-labelledby="home-rental">
                 @include('catalog.section-heading', ['id' => 'home-rental', 'title' => 'Rental Akun', 'subtitle' => 'Sewa akun dengan paket durasi'])
@@ -113,6 +109,10 @@
                     @endforeach
                 </div>
             </section>
+        @endif
+
+        @if ($owners->isNotEmpty())
+            @include('catalog.owner-strip', ['owners' => $owners])
         @endif
 
         @if ($sold->isNotEmpty())

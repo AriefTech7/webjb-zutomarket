@@ -28,6 +28,8 @@ class OwnerPageTest extends TestCase
 
         $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil'], $response->viewData('owners')->pluck('name')->all());
+        // Right above "Produk Terjual".
+        $response->assertSeeInOrder(['id="home-available"', 'id="home-owners"', 'id="home-sold"'], false);
     }
 
     public function test_the_store_page_shows_the_profile_and_only_that_owners_available_products(): void
