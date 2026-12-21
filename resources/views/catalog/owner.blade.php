@@ -32,18 +32,18 @@
                 @php($canChat = ! $viewer?->is_admin)
                 @php($whatsapp = $owner->storeWhatsappUrl())
                 @if ($whatsapp || $canChat || $viewer->is($owner) || $viewer->is_super_admin || $owner->store_channel_url)
-                    <div class="mt-5 flex flex-wrap gap-2.5">
+                    <div class="mt-5 flex flex-wrap gap-2 md:gap-2.5">
                         @if ($whatsapp)
-                            <a class="btn min-h-11 rounded-full px-5" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">
+                            <a class="btn min-h-11 rounded-full px-3.5 md:px-5" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z" /></svg>Hubungi Owner</a>
                         @elseif ($canChat)
-                            <button type="button" class="btn min-h-11 rounded-full px-5" data-chat-owner="{{ $owner->chatKey() }}" data-chat-owner-name="{{ $owner->storeName() }}" data-chat-owner-online="{{ $owner->isOnline() ? '1' : '0' }}">
+                            <button type="button" class="btn min-h-11 rounded-full px-3.5 md:px-5" data-chat-owner="{{ $owner->chatKey() }}" data-chat-owner-name="{{ $owner->storeName() }}" data-chat-owner-online="{{ $owner->isOnline() ? '1' : '0' }}">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z" /></svg>Hubungi Owner</button>
                         @elseif ($viewer->is($owner) || $viewer->is_super_admin)
-                            <a class="btn min-h-11 rounded-full px-5" href="{{ route('admin.chat', $viewer->is($owner) || $owner->is_super_admin ? [] : ['tab' => 'owner']) }}">Buka Live chat admin</a>
+                            <a class="btn min-h-11 rounded-full px-3.5 md:px-5" href="{{ route('admin.chat', $viewer->is($owner) || $owner->is_super_admin ? [] : ['tab' => 'owner']) }}">Buka Live chat admin</a>
                         @endif
                         @if ($owner->store_channel_url)
-                            <a class="btn-secondary min-h-11 rounded-full px-5" href="{{ $owner->store_channel_url }}" target="_blank" rel="noopener noreferrer">
+                            <a class="btn-secondary min-h-11 rounded-full px-3.5 md:px-5" href="{{ $owner->store_channel_url }}" target="_blank" rel="noopener noreferrer">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2" /><path d="M8 16a5.5 5.5 0 0 1 0-8M16 8a5.5 5.5 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14" /></svg>Saluran WhatsApp</a>
                         @endif
                     </div>
