@@ -94,14 +94,16 @@ class User extends Authenticatable
         return $this->store_banner_path ? Storage::disk('public')->url($this->store_banner_path) : null;
     }
 
-    /** "Hubungi Owner": their own number, else the one on their newest product, else (super admin) the store's. */
-    public function storeWhatsappUrl(): ?string
+    /** Whose live chat "Hubungi Owner" opens (?toko=): a super admin's store is the main store, 0. */
+    public function chatKey(): int
     {
-        $number = $this->store_whatsapp
-            ?: $this->ownedAccounts()->where('status', 'available')->whereNotNull('seller_whatsapp')->latest('id')->value('seller_whatsapp')
-            ?: ($this->is_super_admin ? Setting::valueFor('whatsapp_number') : null);
+        return $this->is_super_admin ? 0 : $this->id;
+    }
 
-        return $number ? 'https://wa.me/'.$number.'?text='.rawurlencode('Halo '.$this->storeName().', saya melihat tokomu di '.$this->storeUrl().'. Saya ingin bertanya.') : null;
+    /** Used the admin area in the last 5 minutes. */
+    public function isOnline(): bool
+    {
+        return (bool) $this->last_seen_at?->isAfter(now()->subMinutes(5));
     }
 
     /** @return HasMany<Order, $this> */

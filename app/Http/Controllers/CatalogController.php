@@ -65,9 +65,9 @@ class CatalogController extends Controller
             'rentals' => GameAccount::with(['category', 'rentalPackages'])->rental()->orderByRaw("CASE WHEN status = 'available' THEN 0 ELSE 1 END")->latest()->orderByDesc('id')->limit(4)->get(),
             'sold' => GameAccount::with('category')->forSale()->where('status', 'sold')->orderByDesc('sold_at')->orderByDesc('id')->limit(4)->get(),
             'infos' => InfoPost::ordered()->limit(12)->get(),
-            // "Owner Resmi": admins with something for sale or rent, most products first.
-            'owners' => User::storeOwners()->whereHas('ownedAccounts', fn ($q) => $q->where('status', 'available'))
-                ->withCount(['ownedAccounts as products_count' => fn ($q) => $q->where('status', 'available')])
+            // "Owner Resmi": admins with accounts for sale, most first (rentals do not count).
+            'owners' => User::storeOwners()->whereHas('ownedAccounts', fn ($q) => $q->forSale()->where('status', 'available'))
+                ->withCount(['ownedAccounts as products_count' => fn ($q) => $q->forSale()->where('status', 'available')])
                 ->orderByDesc('products_count')->orderBy('name')->limit(30)->get(),
         ]);
     }

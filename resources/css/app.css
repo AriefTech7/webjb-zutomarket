@@ -200,6 +200,14 @@ html[data-theme='light'] .bnav { background: #ffffffc7; border-color: #c7d2fe; b
 @keyframes chat-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
 html[data-theme='light'] .chat-avatar { border-color: #ffffff; }
 @media (prefers-reduced-motion: reduce) { .chat-pulse::after { animation: none; } }
+.chat-tabs { display: flex; flex-shrink: 0; gap: 0.4rem; overflow-x: auto; padding: 0.6rem 0.75rem; border-bottom: 1px solid #ffffff1a; scrollbar-width: none; }
+.chat-tabs[hidden] { display: none; }
+.chat-tab { display: flex; min-height: 2.25rem; max-width: 11rem; flex-shrink: 0; align-items: center; gap: 0.4rem; border-radius: 9999px; border: 1px solid #ffffff26; padding: 0 0.85rem; font-size: 0.75rem; font-weight: 700; color: var(--color-slate-300); }
+.chat-tab > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-tab[aria-pressed='true'] { border-color: var(--color-lime-300); background: color-mix(in srgb, var(--color-lime-300) 15%, transparent); color: var(--color-lime-300); }
+.chat-tab-count { min-width: 1.1rem; border-radius: 9999px; background: var(--color-rose-400); padding: 0 0.3rem; color: #fff; font-size: 10px; font-weight: 800; line-height: 1.1rem; text-align: center; }
+html[data-theme='light'] .chat-tabs { border-color: #c7d2fe; }
+html[data-theme='light'] .chat-tab { border-color: #c7d2fe; }
 html[data-theme='light'] .chat-panel { background: #ffffff; border-color: #c7d2fe; }
 html[data-theme='light'] .chat-bubble { background: #eef2ff; }
 html[data-theme='light'] .chat-msg.is-mine .chat-bubble { color: #ffffff; }

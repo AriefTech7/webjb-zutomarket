@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('store_owner_name', 60)->nullable();
             $table->text('store_bio')->nullable();
             $table->string('store_banner_path')->nullable();
-            $table->string('store_whatsapp', 20)->nullable();
             $table->string('store_channel_url')->nullable();
             $table->boolean('store_visible')->default(true);
         });
@@ -26,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['store_name', 'store_owner_name', 'store_bio', 'store_banner_path', 'store_whatsapp', 'store_channel_url', 'store_visible']);
+            $table->dropColumn(['store_name', 'store_owner_name', 'store_bio', 'store_banner_path', 'store_channel_url', 'store_visible']);
         });
     }
 };

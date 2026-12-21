@@ -25,8 +25,13 @@ class AccountController extends Controller
         return ! in_array(config('mail.default'), ['log', 'array'], true);
     }
 
-    public function showLogin(): View
+    public function showLogin(Request $request): View
     {
+        // From the chat panel on a store page: come back to that store after signing in.
+        if ($request->integer('toko') > 0 && ($owner = User::storeOwners()->find($request->integer('toko')))) {
+            redirect()->setIntendedUrl($owner->storeUrl());
+        }
+
         return view('auth.account-login');
     }
 

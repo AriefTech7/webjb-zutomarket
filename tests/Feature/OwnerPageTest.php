@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\GameAccount;
-use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -25,8 +24,11 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->count(3)->create(['owner_id' => $big->id]);
         GameAccount::factory()->create(['owner_id' => $soldOut->id, 'status' => 'sold']);
         GameAccount::factory()->create(['owner_id' => $hidden->id]);
+        // Rentals are not on store pages, so they neither count nor list an owner.
+        GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
+        GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
-        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee($big->storeUrl(), false);
+        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil'], $response->viewData('owners')->pluck('name')->all());
         // Right above "Produk Terjual".
         $response->assertSeeInOrder(['id="home-available"', 'id="home-owners"', 'id="home-sold"'], false);
@@ -35,15 +37,16 @@ class OwnerPageTest extends TestCase
     public function test_the_store_page_shows_the_profile_and_only_that_owners_available_products(): void
     {
         $owner = User::factory()->regularAdmin()->create(['name' => 'Baim', 'username' => 'login-rahasia', 'store_name' => 'Baim Store', 'store_owner_name' => 'Ibrahim', 'store_bio' => "Aman dan bergaransi\n<b>IG</b>: @baim",
-            'store_whatsapp' => '6281234567890', 'store_channel_url' => 'https://whatsapp.com/channel/0029AbC']);
+            'store_channel_url' => 'https://whatsapp.com/channel/0029AbC']);
         $mine = GameAccount::factory()->create(['owner_id' => $owner->id, 'title' => 'Akun Baim']);
         GameAccount::factory()->create(['owner_id' => $owner->id, 'title' => 'Akun Laku', 'status' => 'sold']);
         GameAccount::factory()->create(['title' => 'Akun Orang Lain']);
+        GameAccount::factory()->create(['owner_id' => $owner->id, 'title' => 'Akun Sewa', 'is_rental' => true]);
 
         $this->assertStringEndsWith('/owner/'.$owner->id.'-baim-store', $owner->storeUrl());
         $this->get($owner->storeUrl())->assertOk()->assertSee('Baim Store')->assertSee('Owner: Ibrahim')->assertSee('&lt;b&gt;IG&lt;/b&gt;', false)
             ->assertSee('1 produk tersedia')->assertSee('Akun Baim')->assertDontSee('Akun Laku')->assertDontSee('Akun Orang Lain')
-            ->assertSee('https://wa.me/6281234567890?text=', false)->assertSee('https://whatsapp.com/channel/0029AbC', false)->assertDontSee('login-rahasia');
+            ->assertSee('data-chat-owner="'.$owner->id.'"', false)->assertDontSee('Akun Sewa')->assertSee('https://whatsapp.com/channel/0029AbC', false)->assertDontSee('login-rahasia');
         // An old or shortened address still finds the store; the product page links to it.
         $this->get('/owner/'.$owner->id.'-nama-lama')->assertRedirect($owner->storeUrl());
         $this->get('/akun/'.$mine->slug)->assertSee('href="'.$owner->storeUrl().'"', false)->assertSee('Baim Store');
@@ -56,16 +59,6 @@ class OwnerPageTest extends TestCase
         $this->get('/akun/'.$mine->slug)->assertOk()->assertDontSee('href="'.$owner->storeUrl().'"', false);
     }
 
-    public function test_the_contact_button_falls_back_to_the_product_or_store_number(): void
-    {
-        Setting::create(['key' => 'whatsapp_number', 'value' => '6281111111111']);
-        $seller = User::factory()->regularAdmin()->create();
-        $this->assertNull($seller->storeWhatsappUrl());
-        GameAccount::factory()->create(['owner_id' => $seller->id, 'seller_whatsapp' => '6282222222222']);
-        $this->assertStringStartsWith('https://wa.me/6282222222222', $seller->storeWhatsappUrl());
-        $this->assertStringStartsWith('https://wa.me/6281111111111', User::factory()->create()->storeWhatsappUrl());
-    }
-
     public function test_admins_edit_their_own_store_profile(): void
     {
         Storage::fake('public');
@@ -73,9 +66,9 @@ class OwnerPageTest extends TestCase
         $this->put('/admin/profil/toko', [])->assertRedirect(route('login'));
 
         $this->actingAs($admin)->get('/admin/password')->assertOk()->assertSee('Profil toko (Owner Resmi)');
-        $this->put('/admin/profil/toko', ['store_name' => 'Opal Store', 'store_whatsapp' => '0812-3456-7890', 'store_bio' => 'Halo', 'store_banner' => UploadedFile::fake()->image('banner.png', 1600, 600)])->assertSessionHasNoErrors();
+        $this->put('/admin/profil/toko', ['store_name' => 'Opal Store', 'store_bio' => 'Halo', 'store_banner' => UploadedFile::fake()->image('banner.png', 1600, 600)])->assertSessionHasNoErrors();
         $admin->refresh();
-        $this->assertSame(['Opal Store', '6281234567890', 'Halo'], [$admin->store_name, $admin->store_whatsapp, $admin->store_bio]);
+        $this->assertSame(['Opal Store', 'Halo'], [$admin->store_name, $admin->store_bio]);
         Storage::disk('public')->assertExists($banner = $admin->store_banner_path);
 
         // Saving text keeps the banner; removing it deletes the file.
@@ -85,10 +78,9 @@ class OwnerPageTest extends TestCase
         $this->assertNull($admin->refresh()->store_banner_path);
         Storage::disk('public')->assertMissing($banner);
 
-        // Only WhatsApp channel links, a real number, and images.
+        // Only WhatsApp channel links and images.
         $this->put('/admin/profil/toko', ['store_channel_url' => 'https://situs-palsu.com/channel/x'])->assertSessionHasErrors('store_channel_url');
         $this->put('/admin/profil/toko', ['store_channel_url' => 'javascript:alert(1)'])->assertSessionHasErrors('store_channel_url');
-        $this->put('/admin/profil/toko', ['store_whatsapp' => '123'])->assertSessionHasErrors('store_whatsapp');
         $this->put('/admin/profil/toko', ['store_banner' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('store_banner');
         $this->actingAs(User::factory()->buyer()->create())->put('/admin/profil/toko', ['store_name' => 'X'])->assertForbidden();
     }

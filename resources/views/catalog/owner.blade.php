@@ -27,11 +27,16 @@
                 @if ($owner->store_bio)
                     <p class="mt-5 max-w-3xl whitespace-pre-line break-words text-sm leading-7 text-slate-300">{{ $owner->store_bio }}</p>
                 @endif
-                @if ($owner->storeWhatsappUrl() || $owner->store_channel_url)
+                @php($viewer = auth()->user())
+                {{-- Admins have no buyer chat: on their own page the button opens their Live chat menu. --}}
+                @php($canChat = ! $viewer?->is_admin)
+                @if ($canChat || $viewer->is($owner) || $viewer->is_super_admin || $owner->store_channel_url)
                     <div class="mt-5 flex flex-wrap gap-2.5">
-                        @if ($whatsappUrl = $owner->storeWhatsappUrl())
-                            <a class="btn min-h-11 rounded-full px-5" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z" /></svg>Hubungi Owner</a>
+                        @if ($canChat)
+                            <button type="button" class="btn min-h-11 rounded-full px-5" data-chat-owner="{{ $owner->chatKey() }}" data-chat-owner-name="{{ $owner->storeName() }}" data-chat-owner-online="{{ $owner->isOnline() ? '1' : '0' }}">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z" /></svg>Hubungi Owner</button>
+                        @elseif ($viewer->is($owner) || $viewer->is_super_admin)
+                            <a class="btn min-h-11 rounded-full px-5" href="{{ route('admin.chat', $viewer->is($owner) || $owner->is_super_admin ? [] : ['tab' => 'owner']) }}">Buka Live chat admin</a>
                         @endif
                         @if ($owner->store_channel_url)
                             <a class="btn-secondary min-h-11 rounded-full px-5" href="{{ $owner->store_channel_url }}" target="_blank" rel="noopener noreferrer">
@@ -46,7 +51,7 @@
             <h2 id="owner-products" class="mb-4 text-xl font-black tracking-tight md:text-2xl">{{ $accounts->total() }} produk tersedia</h2>
             <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
                 @forelse ($accounts as $account)
-                    @include($account->is_rental ? 'catalog.rental-card' : 'catalog.account-card', ['account' => $account])
+                    @include('catalog.account-card', ['account' => $account])
                 @empty
                     <p class="panel col-span-full p-10 text-center text-sm text-slate-400">Belum ada produk yang tersedia di toko ini.</p>
                 @endforelse

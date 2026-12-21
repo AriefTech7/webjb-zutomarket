@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChatConversation;
 use App\Models\GameAccount;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -168,6 +169,7 @@ class AdminUserController extends Controller
         // Their game accounts stay in the store and move to the super admin who removed them.
         DB::transaction(function () use ($request, $user): void {
             GameAccount::withTrashed()->where('owner_id', $user->id)->update(['owner_id' => $request->user()->id]);
+            ChatConversation::moveToStore($user);
             $user->delete();
         });
         Storage::disk('public')->delete(array_filter([$user->avatar_path, $user->store_banner_path]));

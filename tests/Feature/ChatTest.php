@@ -87,13 +87,13 @@ class ChatTest extends TestCase
         $this->assertNotNull($razan->refresh()->last_seen_at);
         auth()->logout();
 
-        // Only super admins answer chats, so only they count.
+        // Only super admins answer the store's chats, so only they count.
         $this->get('/')->assertSee('1 Admin Online')->assertSee('title="Razan"', false);
         $this->travel(6)->minutes();
         $this->get('/')->assertSee('Admin sedang offline');
     }
 
-    public function test_only_the_super_admin_reads_chats_and_admins_cannot_use_the_buyer_widget(): void
+    public function test_only_the_super_admin_reads_the_stores_chats_and_admins_cannot_use_the_buyer_widget(): void
     {
         $buyer = User::factory()->buyer()->create();
         $this->actingAs($buyer)->postJson('/chat/pesan', ['body' => 'Halo']);
@@ -102,13 +102,13 @@ class ChatTest extends TestCase
 
         $regular = User::factory()->regularAdmin()->create();
         $this->actingAs($regular);
-        foreach (['/admin/chat', '/admin/chat/'.$conversation->id, '/admin/chat-unread'] as $page) {
-            $this->get($page)->assertForbidden();
-        }
+        $this->get('/admin/chat/'.$conversation->id)->assertForbidden();
+        $this->getJson('/admin/chat/'.$conversation->id.'/pesan')->assertForbidden();
+        $this->get('/admin/chat')->assertOk()->assertSee('Belum ada chat dari pembeli.');
+        $this->getJson('/admin/chat-unread')->assertExactJson(['count' => 0]);
         $this->postJson('/admin/chat/'.$conversation->id.'/pesan', ['body' => 'x'])->assertForbidden();
-        $this->get('/admin')->assertDontSee('data-chat-unread-endpoint', false);
         $this->getJson('/chat/pesan')->assertForbidden();
-        $this->get('/')->assertDontSee('data-chat-widget', false)->assertDontSee('Live chat admin');
+        $this->get('/')->assertDontSee('data-chat-widget', false)->assertDontSee('belum dibalas');
 
         // The super admin gets a launcher into Admin > Live chat with the waiting count.
         $this->actingAs(User::factory()->create());
