@@ -424,6 +424,11 @@ html[data-accent='deepskyblue'][data-theme='light'] .store-hero { background: li
 .login-lines-left { left: -7rem; }
 .login-lines-right { right: -7rem; transform: scaleX(-1); }
 .login-card { position: relative; width: 100%; max-width: 68rem; border-radius: 0.5rem; padding: 1.25rem 1.25rem 2rem; background: radial-gradient(circle at 0% 0%, #00bfff40, transparent 38%), #050d18; box-shadow: 0 40px 90px -30px #000; }
+/* A white line that keeps running around the edge of the card: a turning conic gradient, masked down to a 2px ring. */
+@property --login-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.login-card::before { content: ''; position: absolute; inset: -2px; border-radius: calc(0.5rem + 2px); padding: 2px; pointer-events: none; background: conic-gradient(from var(--login-angle), #ffffff24 0 62%, #ffffff 92%, #ffffff24 94%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: login-line 5s linear infinite; }
+@keyframes login-line { to { --login-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .login-card::before { animation: none; background: #ffffff73; } }
 .login-top img { width: 7rem; height: auto; }
 .login-body { display: grid; gap: 1.25rem; }
 .login-form { width: 100%; max-width: 24rem; margin: 0 auto; }
