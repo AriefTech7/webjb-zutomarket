@@ -12,7 +12,7 @@
         @endforeach
         <div class="login-card">
             <header class="login-top">
-                <a href="{{ route('catalog') }}"><img src="{{ asset('images/zuto-wordmark.webp') }}" alt="{{ \App\Models\Setting::valueFor('store_name') }}" width="1199" height="422"></a>
+                <a href="{{ route('catalog') }}" class="logo-shine" style="--logo-url: url('{{ asset('images/zuto-wordmark.webp') }}')"><img src="{{ asset('images/zuto-wordmark.webp') }}" alt="{{ \App\Models\Setting::valueFor('store_name') }}" width="1199" height="422"></a>
             </header>
             <div class="login-body">
                 <form method="POST" action="{{ route('login') }}" class="login-form">

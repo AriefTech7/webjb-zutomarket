@@ -430,6 +430,11 @@ html[data-accent='deepskyblue'][data-theme='light'] .store-hero { background: li
 @keyframes login-line { to { --login-angle: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .login-card::before { animation: none; background: #ffffff73; } }
 .login-top img { width: 7rem; height: auto; }
+/* The light sweep of the site header's logo, plus a livelier float; the whole link moves so the sweep stays on the letters. */
+.login .logo-shine { animation: login-logo 3.5s ease-in-out infinite; }
+.login .logo-shine > img { animation: none; }
+@keyframes login-logo { 0%, 100% { transform: none; filter: drop-shadow(0 0 2px #00bfff40); } 50% { transform: translateY(-5px) rotate(-1.5deg) scale(1.04); filter: drop-shadow(0 6px 14px #00bfffcc); } }
+@media (prefers-reduced-motion: reduce) { .login .logo-shine { animation: none; } }
 .login-body { display: grid; gap: 1.25rem; }
 .login-form { width: 100%; max-width: 24rem; margin: 0 auto; }
 .login-form h1 { text-align: center; font-size: 1.6rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--login-accent); }
