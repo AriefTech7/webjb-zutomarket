@@ -70,13 +70,8 @@
             @endunless
         </div>
         <div><label class="label" for="description">Deskripsi</label>
-            <textarea class="field" id="description" name="description" rows="4" required>{{ old('description', $account->description) }}</textarea>
-        </div>
-        <div><label class="label" for="specifications">Spesifikasi akun</label>
-            <textarea class="field" id="specifications" name="specifications" rows="6"
-                placeholder="Rank: Mythic&#10;Level: 60&#10;Skin: 120&#10;Hero: 90&#10;Server: Indonesia" required>{{ old('specifications', $account->specifications) }}</textarea>
-            <p class="muted mt-2 text-xs">Tulis rank, level, skin, item, hero, dan server di sini. Semua teks dapat dicari
-                pembeli.</p>
+            <textarea class="field" id="description" name="description" rows="8" maxlength="10000" required>{{ old('description', $account->fullDescription()) }}</textarea>
+            <p class="muted mt-2 text-xs">Tulis semua keterangan akun di sini, misalnya rank, skin, hero, dan server. Semua teks dapat dicari pembeli.</p>
         </div>
         <div><label class="label" for="status">Status akun</label><select class="field" id="status" name="status">
                 @foreach ($isRentalForm ? ['draft' => 'Draft / disembunyikan', 'available' => 'Siap disewa', 'rented' => 'Sedang disewa'] : ['draft' => 'Draft / disembunyikan', 'available' => 'Tersedia', 'sold' => 'Terjual'] + ($account->isBooked() ? ['dp' => 'Sudah DP', 'cicil' => 'Sudah dicicil'] : []) as $value => $label)
@@ -126,12 +121,6 @@
                     value="{{ old('ready_estimate_at', $account->ready_estimate_at?->timezone(\App\Models\GameAccount::LOCAL_TIMEZONE)->format('Y-m-d\TH:i')) }}"></div>
         </fieldset>
         @endif
-        <div><label class="label" for="seller_whatsapp">Nomor WhatsApp penjual (opsional)</label><input class="field"
-                id="seller_whatsapp" name="seller_whatsapp" inputmode="numeric" maxlength="15"
-                value="{{ old('seller_whatsapp', $account->seller_whatsapp) }}" placeholder="6281234567890">
-            <p class="muted mt-2 text-xs">Isi jika pembeli akun ini harus langsung menghubungi penjualnya. Kosongkan untuk
-                memakai nomor WhatsApp toko. Awali dengan 62, tanpa tanda + atau spasi.</p>
-        </div>
         <div><label class="label" for="main_image">Gambar utama
                 {{ $account->exists ? '(opsional untuk mengganti)' : '*' }}</label>
             @if ($account->exists)

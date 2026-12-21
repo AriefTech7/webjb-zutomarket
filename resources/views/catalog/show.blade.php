@@ -117,10 +117,13 @@
                     </div>
                 @endif
 
-                <div class="mt-5">
-                    <h2 class="mb-2 text-sm font-bold">Spesifikasi akun</h2>
-                    <div class="whitespace-pre-line rounded-xl bg-white/5 p-4 text-sm leading-7 text-slate-300">{{ $account->specifications }}</div>
-                </div>
+                {{-- Only accounts from before the form had a single description. --}}
+                @if ($account->specifications)
+                    <div class="mt-5">
+                        <h2 class="mb-2 text-sm font-bold">Spesifikasi akun</h2>
+                        <div class="whitespace-pre-line rounded-xl bg-white/5 p-4 text-sm leading-7 text-slate-300">{{ $account->specifications }}</div>
+                    </div>
+                @endif
 
                 @if ($account->owner)
                     {{-- Opens the owner's store page, unless a super admin hid it. --}}

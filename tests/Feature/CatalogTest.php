@@ -441,21 +441,27 @@ class CatalogTest extends TestCase
         $this->assertNull($sellerAccount->whatsappUrl());
     }
 
-    public function test_admin_can_set_clear_and_is_warned_about_an_invalid_seller_number(): void
+    public function test_the_account_form_has_one_description_and_no_seller_number(): void
     {
         $this->actingAs(User::factory()->create());
-        $account = GameAccount::factory()->create();
-        $data = ['title' => $account->title, 'category_id' => $account->category_id, 'price' => $account->price, 'description' => 'Deskripsi', 'specifications' => 'Rank Mythic', 'status' => 'available'];
+        $seller = User::factory()->regularAdmin()->create();
+        $account = GameAccount::factory()->create(['owner_id' => $seller->id, 'description' => 'Akun aman', 'specifications' => "Rank: Mythic\nSkin: 120", 'seller_whatsapp' => '6289999999999']);
+        $this->get('/akun/'.$account->slug)->assertOk()->assertSee('Spesifikasi akun');
 
-        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => '6289999999999'])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('game_accounts', ['id' => $account->id, 'seller_whatsapp' => '6289999999999']);
-        $this->get('/admin/accounts/'.$account->id.'/edit')->assertOk()->assertSee('value="6289999999999"', false);
+        // The old specifications open inside the description, so nothing is lost.
+        $this->get('/admin/accounts/'.$account->id.'/edit')->assertOk()->assertSee("Akun aman\n\nRank: Mythic\nSkin: 120</textarea>", false)
+            ->assertDontSee('name="specifications"', false)->assertDontSee('name="seller_whatsapp"', false);
+        $data = ['title' => $account->title, 'category_id' => $account->category_id, 'price' => $account->price, 'description' => $account->fullDescription(), 'status' => 'available'];
+        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => '6281111111111'])->assertSessionHasNoErrors();
+        $account->refresh();
+        $this->assertSame(["Akun aman\n\nRank: Mythic\nSkin: 120", ''], [$account->description, $account->specifications]);
+        $this->get('/akun/'.$account->slug)->assertOk()->assertSee('Skin: 120')->assertDontSee('Spesifikasi akun');
+        $this->get('/katalog?q=Mythic')->assertSee($account->title);
 
-        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => '0812 3456'])->assertSessionHasErrors(['seller_whatsapp' => 'Nomor penjual harus diawali kode negara tanpa tanda +, contoh 6281234567890.']);
-        $this->assertDatabaseHas('game_accounts', ['id' => $account->id, 'seller_whatsapp' => '6289999999999']);
-
-        $this->put('/admin/accounts/'.$account->id, $data + ['seller_whatsapp' => ''])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('game_accounts', ['id' => $account->id, 'seller_whatsapp' => null]);
+        // An older seller number keeps working until the account goes to someone else.
+        $this->assertSame('6289999999999', $account->seller_whatsapp);
+        $this->put('/admin/accounts/'.$account->id, $data + ['owner_id' => User::factory()->regularAdmin()->create()->id])->assertSessionHasNoErrors();
+        $this->assertNull($account->refresh()->seller_whatsapp);
     }
 
     public function test_sales_page_requires_login_and_reports_only_accounts_sold_in_the_chosen_month(): void
