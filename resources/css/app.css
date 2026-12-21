@@ -468,3 +468,42 @@ html[data-accent='deepskyblue'][data-theme='light'] .store-hero { background: li
     .login-circle { width: min(26rem, 34vw); }
     .login-form h1 { font-size: 1.9rem; }
 }
+
+/* Store page: decoration beside the owner's profile (catalog/owner-scene). Only where that side is empty. */
+.owner-scene { display: none; }
+@media (min-width: 64rem) {
+    .owner-profile { position: relative; display: flex; min-height: 15.5rem; flex-direction: column; justify-content: flex-start; padding-right: 31rem; }
+    .owner-scene { position: absolute; inset: 0 0 0 auto; display: flex; width: 30rem; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }
+}
+.owner-scene-stage { position: relative; width: 460px; height: 230px; flex-shrink: 0; }
+.owner-scene-rings { position: absolute; inset: 0; stroke: color-mix(in srgb, var(--color-lime-300) 45%, transparent); }
+.owner-scene-rings path { animation: owner-ring 2.4s linear infinite; }
+.owner-scene-glow { position: absolute; left: 230px; top: 118px; width: 210px; height: 150px; border-radius: 9999px; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-lime-300) 38%, transparent), transparent); animation: owner-glow 5s ease-in-out infinite; }
+.owner-scene-pad { position: absolute; left: 134px; top: 47px; z-index: 5; width: 192px; height: auto; filter: drop-shadow(0 12px 16px #020617a6); animation: owner-pad 5s ease-in-out infinite; }
+.owner-scene-sticker { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
+.owner-scene-led { animation: owner-led 2.4s ease-in-out infinite; }
+.owner-scene-key { animation: owner-key 4s ease-in-out infinite; }
+.owner-scene-key:nth-child(2) { animation-delay: 1s; }
+.owner-scene-key:nth-child(3) { animation-delay: 2s; }
+.owner-scene-key:nth-child(4) { animation-delay: 3s; }
+.owner-scene-star { position: absolute; width: 5px; height: 5px; border-radius: 9999px; background: var(--color-lime-300); animation: owner-star 4s ease-in-out infinite; }
+.owner-scene-item { position: absolute; left: 0; top: 0; display: block; width: 46px; height: 46px; overflow: hidden; border: 2px solid #ffffffe6; border-radius: 14px; background: #0a1730; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 45%, transparent), 0 6px 16px color-mix(in srgb, var(--tint) 40%, transparent); offset-path: path('M32 145.8A200 62 -8 1 1 428 90.2A200 62 -8 1 1 32 145.8Z'); offset-rotate: 0deg; animation: owner-orbit 20s linear infinite; }
+.owner-scene-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html[data-theme='light'] .owner-scene-item { border-color: #fff; }
+html[data-theme='light'] .owner-scene-pad { filter: drop-shadow(0 12px 14px #1e3a8a40); }
+/* The far half of the orbit (top) is small and behind the controller, the near half (bottom) is large and in front. */
+@keyframes owner-orbit {
+    0% { offset-distance: 0%; transform: scale(0.85); opacity: 0.85; z-index: 1; }
+    25% { offset-distance: 25%; transform: scale(0.65); opacity: 0.5; z-index: 1; }
+    49.9% { z-index: 1; }
+    50% { offset-distance: 50%; transform: scale(0.85); opacity: 0.85; z-index: 9; }
+    75% { offset-distance: 75%; transform: scale(1.1); opacity: 1; z-index: 9; }
+    100% { offset-distance: 100%; transform: scale(0.85); opacity: 0.85; z-index: 9; }
+}
+@keyframes owner-ring { to { stroke-dashoffset: -24; } }
+@keyframes owner-pad { 0%, 100% { transform: translateY(5px) rotate(-7deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
+@keyframes owner-led { 50% { fill: #ffffff; } }
+@keyframes owner-key { 0%, 24%, 100% { filter: none; } 10% { filter: brightness(1.5); } }
+@keyframes owner-glow { 0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.6; } 50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } }
+@keyframes owner-star { 0%, 100% { transform: translateY(6px) scale(0.4); opacity: 0.15; } 50% { transform: translateY(-6px) scale(1); opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .owner-scene * { animation-play-state: paused !important; } }
