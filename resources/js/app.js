@@ -39,6 +39,26 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     });
 });
 
+// Owner Web: a button opens its form under the row, full width; one form at a time per row.
+document.querySelectorAll('[data-expand-group]').forEach((group) => {
+    const buttons = [...group.querySelectorAll('[data-expand]')];
+    const show = (chosen) => buttons.forEach((button) => {
+        const open = button === chosen;
+        button.setAttribute('aria-expanded', String(open));
+        document.getElementById(button.dataset.expand).hidden = !open;
+    });
+    buttons.forEach((button) => button.addEventListener('click', () => {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        show(open ? button : null);
+        if (open) document.getElementById(button.dataset.expand).querySelector('input.field')?.focus();
+    }));
+    group.querySelectorAll('[data-expand-close]').forEach((close) => close.addEventListener('click', () => {
+        const opener = buttons.find((button) => button.getAttribute('aria-expanded') === 'true');
+        show(null);
+        opener?.focus();
+    }));
+});
+
 document.querySelector('[data-login-help]')?.addEventListener('click', (event) => {
     const help = document.getElementById('login-help');
     help.hidden = !help.hidden;

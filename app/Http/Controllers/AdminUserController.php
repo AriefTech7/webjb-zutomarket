@@ -16,14 +16,15 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
- * Admin accounts (super admin only). Creating, promoting or removing an admin asks for the signed-in admin's own
+ * Admin accounts (super admin only). Creating or removing an admin asks for the signed-in admin's own
  * password. Regular admins only manage the game accounts they own; super admins manage the whole store.
  */
 class AdminUserController extends Controller
 {
-    public function index(): View
+    /** Everyone but the signed-in super admin, whose own account is at Profil & password. */
+    public function index(Request $request): View
     {
-        return view('admin.admins', ['admins' => User::where('is_admin', true)->withCount('ownedAccounts')->orderByDesc('is_super_admin')->orderBy('username')->get()]);
+        return view('admin.admins', ['admins' => User::where('is_admin', true)->whereKeyNot($request->user()->id)->withCount('ownedAccounts')->orderByDesc('is_super_admin')->orderBy('username')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -44,7 +45,7 @@ class AdminUserController extends Controller
         $admin = User::create(['name' => $data['name'], 'username' => $data['username'], 'email' => $data['email'], 'password' => $data['password']]);
         $admin->forceFill(['is_admin' => true])->save();
 
-        return redirect()->route('admin.admins')->with('success', 'Akun admin "'.$admin->username.'" berhasil dibuat. Login di /admin/login.');
+        return redirect()->route('admin.admins')->with('success', 'Akun admin "'.$admin->username.'" berhasil dibuat. Login di '.route('login'));
     }
 
     /** Change an admin's name, username or email. Confirmed with the super admin's own password. */
@@ -139,22 +140,6 @@ class AdminUserController extends Controller
         'current_password.current_password' => 'Password kamu salah.',
         'current_password.required' => 'Isi password kamu untuk konfirmasi.',
     ];
-
-    /** Promote an admin to super admin or back. Nobody changes their own role, so a super admin always remains. */
-    public function updateRole(Request $request, User $user): RedirectResponse
-    {
-        abort_unless($user->is_admin, 404);
-        $request->validate(['current_password' => ['required', 'current_password']], [
-            'current_password.current_password' => 'Password kamu salah.',
-            'current_password.required' => 'Isi password kamu untuk konfirmasi.',
-        ]);
-        if ($user->is($request->user())) {
-            return back()->withErrors(['current_password' => 'Kamu tidak bisa mengubah peranmu sendiri.']);
-        }
-        $user->forceFill(['is_super_admin' => ! $user->is_super_admin])->save();
-
-        return back()->with('success', '"'.$user->username.'" sekarang '.($user->is_super_admin ? 'super admin.' : 'admin biasa.'));
-    }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {

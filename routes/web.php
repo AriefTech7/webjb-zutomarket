@@ -137,7 +137,6 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
         Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.destroy');
         Route::get('/admins', [AdminUserController::class, 'index'])->name('admins');
         Route::post('/admins', [AdminUserController::class, 'store'])->middleware('throttle:admin-accounts')->name('admins.store');
-        Route::patch('/admins/{user}/role', [AdminUserController::class, 'updateRole'])->middleware('throttle:admin-accounts')->name('admins.role');
         Route::patch('/admins/{user}/toko', [OwnerController::class, 'toggle'])->name('admins.store-visible');
         Route::put('/admins/{user}', [AdminUserController::class, 'update'])->middleware('throttle:admin-accounts')->name('admins.update');
         Route::put('/admins/{user}/password', [AdminUserController::class, 'resetPassword'])->middleware('throttle:admin-accounts')->name('admins.password');

@@ -142,7 +142,7 @@ class AccountTest extends TestCase
         $this->actingAs($buyer)->get('/admin/admins')->assertForbidden();
         $this->post('/admin/admins', $new + ['current_password' => 'x'])->assertForbidden();
 
-        $this->actingAs($owner)->get('/admin/admins')->assertOk()->assertSee('Buat akun admin')->assertSee('bos')->assertDontSee('pembeli@example.com');
+        $this->actingAs($owner)->get('/admin/admins')->assertOk()->assertSee('Owner Web')->assertSee('Buat akun admin')->assertSee('Belum ada admin lain.')->assertDontSee('pembeli@example.com');
         $this->post('/admin/admins', $new + ['current_password' => 'salah'])->assertSessionHasErrors('current_password');
         $this->post('/admin/admins', array_merge($new, ['current_password' => 'rahasia123', 'username' => 'bos', 'email' => 'pembeli@example.com', 'password_confirmation' => 'beda']))
             ->assertSessionHasErrors(['username', 'email', 'password']);
@@ -153,7 +153,7 @@ class AccountTest extends TestCase
         $admin2 = User::where('username', 'admin2')->firstOrFail();
         $this->assertTrue($admin2->is_admin);
         $this->assertSame('admin2@example.com', $admin2->email);
-        $this->get('/admin/admins')->assertSee('admin2')->assertSee('Daftar admin (2)');
+        $this->get('/admin/admins')->assertSee('admin2')->assertSee('Daftar admin (1)');
 
         $this->post('/keluar');
         $this->post('/admin/login', ['username' => 'admin2', 'password' => 'admin2-kuat'])->assertRedirect(route('admin.dashboard'));
