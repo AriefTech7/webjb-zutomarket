@@ -5,12 +5,14 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 // is_admin, is_super_admin and google_id are deliberately not fillable: they are only ever set explicitly.
 #[Fillable(['name', 'username', 'email', 'whatsapp', 'password', 'wishlist'])]
@@ -32,6 +34,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_super_admin' => 'boolean',
+            'store_visible' => 'boolean',
             'last_seen_at' => 'datetime',
             'wishlist' => 'array',
         ];
@@ -58,6 +61,47 @@ class User extends Authenticatable
     public function ownedAccounts(): HasMany
     {
         return $this->hasMany(GameAccount::class, 'owner_id');
+    }
+
+    /**
+     * Admins with a public store page ("Owner Resmi").
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeStoreOwners(Builder $query): void
+    {
+        $query->where('is_admin', true)->where('store_visible', true);
+    }
+
+    public function storeName(): string
+    {
+        return trim((string) $this->store_name) ?: $this->name;
+    }
+
+    /** "12-nama-toko", the last part of the store page's address. The login username is never shown. */
+    public function storeKey(): string
+    {
+        return rtrim($this->id.'-'.Str::slug($this->storeName()), '-');
+    }
+
+    public function storeUrl(): string
+    {
+        return route('owners.show', $this->storeKey());
+    }
+
+    public function storeBannerUrl(): ?string
+    {
+        return $this->store_banner_path ? Storage::disk('public')->url($this->store_banner_path) : null;
+    }
+
+    /** "Hubungi Owner": their own number, else the one on their newest product, else (super admin) the store's. */
+    public function storeWhatsappUrl(): ?string
+    {
+        $number = $this->store_whatsapp
+            ?: $this->ownedAccounts()->where('status', 'available')->whereNotNull('seller_whatsapp')->latest('id')->value('seller_whatsapp')
+            ?: ($this->is_super_admin ? Setting::valueFor('whatsapp_number') : null);
+
+        return $number ? 'https://wa.me/'.$number.'?text='.rawurlencode('Halo '.$this->storeName().', saya melihat tokomu di '.$this->storeUrl().'. Saya ingin bertanya.') : null;
     }
 
     /** @return HasMany<Order, $this> */

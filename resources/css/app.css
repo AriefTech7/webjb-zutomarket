@@ -39,6 +39,8 @@
     .admin-link { @apply rounded-xl border border-[#a9c3ff]/15 bg-[#a9c3ff]/5 px-4 py-3 text-sm transition hover:border-lime-300/50 hover:bg-[#a9c3ff]/10; }
     .brand-wordmark { @apply h-auto w-32 max-w-[42vw] shrink-0 md:w-40; }
     .brand-mascot { @apply h-12 w-12 shrink-0 rounded-xl border border-[#a9c3ff]/25 bg-[#a9c3ff]/10 object-contain object-top p-0.5 shadow-lg shadow-[#020617]/50; }
+    /* Owner page without a banner of its own. */
+    .owner-cover { background: radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--color-lime-300) 45%, transparent), transparent 55%), linear-gradient(120deg, color-mix(in srgb, var(--color-lime-300) 30%, #070b1c), #070b1c 70%); }
     .store-hero { @apply border-[#a9c3ff]/20; background: linear-gradient(135deg, #101b42 0%, #0b1128 52%, #141034 100%); }
     .hero-visual { @apply relative min-h-64 overflow-hidden rounded-2xl border border-[#a9c3ff]/20 shadow-2xl shadow-[#020617]/60 sm:min-h-80 lg:min-h-[25rem]; }
     .hero-visual::after { content: ''; @apply pointer-events-none absolute inset-0; background: linear-gradient(90deg, #09112bb3 0%, transparent 55%), linear-gradient(0deg, #070b1c59, transparent 45%); }

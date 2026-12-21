@@ -170,6 +170,7 @@ class AdminUserController extends Controller
             GameAccount::withTrashed()->where('owner_id', $user->id)->update(['owner_id' => $request->user()->id]);
             $user->delete();
         });
+        Storage::disk('public')->delete(array_filter([$user->avatar_path, $user->store_banner_path]));
 
         return back()->with('success', 'Akun admin "'.$user->username.'" dihapus.');
     }
