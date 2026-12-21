@@ -95,10 +95,8 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
     Route::delete('/profil/foto', [AdminUserController::class, 'destroyAvatar'])->name('avatar.destroy');
     Route::put('/profil/toko', [OwnerController::class, 'update'])->middleware('throttle:20,1')->name('store-profile.update');
 
-    // Every admin: their own game & rental accounts (the controller checks ownership).
+    // Every admin: their own accounts for sale (the controller checks ownership).
     Route::get('/accounts', [AdminController::class, 'accounts'])->name('accounts');
-    Route::get('/rentals', [AdminController::class, 'rentals'])->name('rentals');
-    Route::patch('/rentals/{account}/status', [AdminController::class, 'updateRentalStatus'])->name('rentals.status');
     Route::get('/accounts/create', [AdminController::class, 'form'])->name('accounts.create');
     Route::post('/accounts', [AdminController::class, 'store'])->name('accounts.store');
     Route::get('/accounts/{account}/edit', [AdminController::class, 'form'])->name('accounts.edit');
@@ -113,8 +111,10 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
     Route::post('/chat/{conversation}/pesan', [ChatController::class, 'adminReply'])->middleware('throttle:60,1')->name('chat.reply');
     Route::get('/chat-unread', [ChatController::class, 'adminUnread'])->middleware('throttle:120,1')->name('chat.unread');
 
-    // Super admin only: store-wide settings, sales, the inbox, buyers and the admin team.
+    // Super admin only: store-wide settings, rentals, sales, the inbox, buyers and the admin team.
     Route::middleware('super-admin')->group(function () {
+        Route::get('/rentals', [AdminController::class, 'rentals'])->name('rentals');
+        Route::patch('/rentals/{account}/status', [AdminController::class, 'updateRentalStatus'])->name('rentals.status');
         Route::get('/messages', [FeedbackController::class, 'index'])->name('messages');
         Route::post('/messages/read-all', [FeedbackController::class, 'markAllRead'])->name('messages.read-all');
         Route::patch('/messages/{message}/read', [FeedbackController::class, 'markRead'])->name('messages.read');

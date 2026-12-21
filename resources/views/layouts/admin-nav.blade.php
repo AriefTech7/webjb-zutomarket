@@ -3,7 +3,7 @@
     @php($editedAccount = request()->route('account'))
     @php($inRentalForm = request()->routeIs('admin.accounts.*') && ($editedAccount instanceof \App\Models\GameAccount ? $editedAccount->is_rental : request()->boolean('rental')))
     {{-- Regular admins only manage their own accounts; the store-wide menus are for the super admin. --}}
-    @php($superOnly = ['orders', 'vouchers', 'sales', 'messages', 'reports', 'buyers', 'admins', 'categories', 'banner', 'infos', 'contacts', 'settings'])
+    @php($superOnly = ['orders', 'vouchers', 'rentals', 'sales', 'messages', 'reports', 'buyers', 'admins', 'categories', 'banner', 'infos', 'contacts', 'settings'])
     @php($pendingReports = auth()->user()->is_super_admin ? \App\Models\Report::where('status', 'pending')->count() : 0)
     @php($unreadChats = \App\Models\ChatConversation::handledBy(auth()->user())->unreadByAdmin()->count())
     @php($ordersToDeliver = auth()->user()->is_super_admin ? \App\Models\Order::where('status', 'paid')->whereNull('delivered_at')->count() : 0)

@@ -63,14 +63,22 @@ class AdminOwnershipTest extends TestCase
         $alice = User::factory()->regularAdmin()->create();
         $this->actingAs($alice);
 
-        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts', '/admin/messages'] as $page) {
+        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts', '/admin/messages', '/admin/rentals', '/admin/accounts/create?rental=1'] as $page) {
             $this->get($page)->assertForbidden();
         }
         $this->put('/admin/settings', ['store_name' => 'Dibajak', 'whatsapp_number' => '6281234567890', 'whatsapp_default_message' => 'x'])->assertForbidden();
-        foreach (['/admin', '/admin/accounts', '/admin/rentals'] as $page) {
+        foreach (['/admin', '/admin/accounts', '/admin/accounts/create'] as $page) {
             $this->get($page)->assertOk();
         }
-        $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertDontSee('Pesan masuk')->assertSee('Akun game');
+        $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertDontSee('Pesan masuk')->assertDontSee('Rental')->assertSee('Akun game');
+
+        // Not by sending the form either, and a rental handed to them stays with the super admin.
+        $sale = $this->ownedAccount($alice);
+        $this->put('/admin/accounts/'.$sale->id, $this->formData($sale, ['is_rental' => 1, 'packages' => [['duration' => '1 Hari', 'price' => 50000]]]))->assertForbidden();
+        $this->assertFalse($sale->refresh()->is_rental);
+        $rental = $this->ownedAccount($alice, ['title' => 'Sewa Titipan', 'is_rental' => true]);
+        $this->get('/admin/accounts/'.$rental->id.'/edit')->assertForbidden();
+        $this->patch('/admin/rentals/'.$rental->id.'/status', ['status' => 'rented'])->assertForbidden();
     }
 
     public function test_the_super_admin_manages_every_account(): void
