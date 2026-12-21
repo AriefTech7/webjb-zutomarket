@@ -11,12 +11,12 @@
     <div>
         <label class="label" for="store_banner">Banner</label>
         @if ($me->storeBannerUrl())
-            <img src="{{ $me->storeBannerUrl() }}" alt="Banner saat ini" class="mb-3 aspect-[21/8] w-full rounded-xl object-cover">
+            <img src="{{ $me->storeBannerUrl() }}" alt="Banner saat ini" class="mb-3 aspect-[1280/487] w-full rounded-xl object-cover">
             <label class="mb-3 flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" name="remove_banner" value="1" class="size-4 accent-lime-300"> Hapus banner ini</label>
         @endif
         <input id="store_banner" name="store_banner" type="file" accept="image/jpeg,image/png,image/webp"
             class="block w-full max-w-sm text-sm text-slate-300 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-lime-300 file:px-4 file:py-2 file:text-sm file:font-bold file:text-slate-950">
-        <p class="muted mt-2 text-xs">Gambar melebar, sekitar 1600 × 610 piksel. Letakkan tulisan di tengah karena pinggirnya bisa terpotong di HP.</p>
+        <p class="muted mt-2 text-xs">Ukuran banner: 1280 × 487 piksel. Gambar dengan ukuran ini tampil utuh di laptop dan HP; ukuran lain dipotong pinggirnya.</p>
     </div>
     <div class="grid gap-4 md:grid-cols-2">
         <div><label class="label" for="store_name">Nama toko</label><input class="field" id="store_name" name="store_name" value="{{ old('store_name', $me->store_name) }}" maxlength="50" placeholder="{{ $me->name }}"></div>
