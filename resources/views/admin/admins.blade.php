@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Akun admin')
-@section('admin-title', 'Akun admin')
+@section('title', 'Owner Web')
+@section('admin-title', 'Owner Web')
 @section('admin-content')
     <p class="muted mb-5"><strong class="text-white">Admin</strong> hanya bisa melihat dan mengedit akun game miliknya sendiri. <strong class="text-white">Super admin</strong> bisa mengubah semua data toko dan mengatur admin. Buat akun admin hanya untuk orang yang dipercaya. Admin baru login di <strong>/admin/login</strong> memakai username dan password.</p>
 

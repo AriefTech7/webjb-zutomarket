@@ -7,7 +7,7 @@
     @php($pendingReports = auth()->user()->is_super_admin ? \App\Models\Report::where('status', 'pending')->count() : 0)
     @php($unreadChats = \App\Models\ChatConversation::handledBy(auth()->user())->unreadByAdmin()->count())
     @php($ordersToDeliver = auth()->user()->is_super_admin ? \App\Models\Order::where('status', 'paid')->whereNull('delivered_at')->count() : 0)
-    @foreach (['dashboard' => 'Ringkasan', 'chat' => 'Live chat', 'orders' => 'Pesanan website', 'vouchers' => 'Voucher', 'accounts' => 'Akun game', 'rentals' => 'Rental akun', 'sales' => 'Data penjualan', 'messages' => 'Pesan masuk', 'reports' => 'Laporan', 'buyers' => 'Akun pembeli', 'admins' => 'Akun admin', 'categories' => 'Kategori', 'banner' => 'Banner', 'infos' => 'Info terbaru', 'contacts' => 'Kontak & Sosmed', 'settings' => 'Pengaturan WhatsApp', 'password' => 'Profil & password'] as $route => $label)
+    @foreach (['dashboard' => 'Ringkasan', 'chat' => 'Live chat', 'orders' => 'Pesanan website', 'vouchers' => 'Voucher', 'accounts' => 'Akun game', 'rentals' => 'Rental akun', 'sales' => 'Data penjualan', 'messages' => 'Pesan masuk', 'reports' => 'Laporan', 'buyers' => 'Akun pembeli', 'admins' => 'Owner Web', 'categories' => 'Kategori', 'banner' => 'Banner', 'infos' => 'Info terbaru', 'contacts' => 'Kontak & Sosmed', 'settings' => 'Pengaturan WhatsApp', 'password' => 'Profil & password'] as $route => $label)
         @continue(in_array($route, $superOnly, true) && ! auth()->user()->is_super_admin)
         @php($isActiveMenu = $route === 'rentals' ? request()->routeIs('admin.rentals*') || $inRentalForm : request()->routeIs('admin.' . $route . '*') && ! ($route === 'accounts' && $inRentalForm))
         <a href="{{ route('admin.' . $route) }}"

@@ -44,7 +44,7 @@ class AdminUserController extends Controller
         $admin = User::create(['name' => $data['name'], 'username' => $data['username'], 'email' => $data['email'], 'password' => $data['password']]);
         $admin->forceFill(['is_admin' => true])->save();
 
-        return redirect()->route('admin.admins')->with('success', 'Akun admin "'.$admin->username.'" berhasil dibuat. Login di /admin/login.');
+        return redirect()->route('admin.admins')->with('success', 'Akun admin "'.$admin->username.'" berhasil dibuat. Login di '.route('login'));
     }
 
     /** Change an admin's name, username or email. Confirmed with the super admin's own password. */

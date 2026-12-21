@@ -32,7 +32,7 @@
                         <label><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Ingat saya</label>
                         <button type="button" aria-expanded="false" aria-controls="login-help" data-login-help>Lupa password?</button>
                     </div>
-                    <p id="login-help" class="login-help" hidden>Minta super admin membuatkan password baru untukmu di menu Akun admin.</p>
+                    <p id="login-help" class="login-help" hidden>Minta super admin membuatkan password baru untukmu di menu Owner Web.</p>
                     <button class="login-submit">Masuk</button>
                 </form>
                 <div class="login-art">
