@@ -11,7 +11,8 @@
             @else
                 <div class="owner-cover h-28 md:h-44" aria-hidden="true"></div>
             @endif
-            <div class="border-t-2 border-white px-5 pb-6 md:px-7 md:pb-7">
+            <div class="owner-profile border-t-2 border-white px-5 pb-6 md:px-7 md:pb-7">
+                @include('catalog.owner-scene')
                 <div class="flex items-end gap-4">
                     @include('layouts.avatar', ['user' => $owner, 'class' => 'relative -mt-10 size-20 shrink-0 rounded-2xl text-3xl ring-4 ring-[#101833] md:-mt-14 md:size-28 md:rounded-3xl md:text-4xl', 'alt' => 'Foto '.$owner->storeName()])
                     <div class="min-w-0 pt-3">
