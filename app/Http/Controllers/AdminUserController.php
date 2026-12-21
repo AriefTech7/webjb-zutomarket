@@ -21,9 +21,10 @@ use Illuminate\View\View;
  */
 class AdminUserController extends Controller
 {
-    public function index(): View
+    /** Everyone but the signed-in super admin, whose own account is at Profil & password. */
+    public function index(Request $request): View
     {
-        return view('admin.admins', ['admins' => User::where('is_admin', true)->withCount('ownedAccounts')->orderByDesc('is_super_admin')->orderBy('username')->get()]);
+        return view('admin.admins', ['admins' => User::where('is_admin', true)->whereKeyNot($request->user()->id)->withCount('ownedAccounts')->orderByDesc('is_super_admin')->orderBy('username')->get()]);
     }
 
     public function store(Request $request): RedirectResponse

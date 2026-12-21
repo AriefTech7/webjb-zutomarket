@@ -97,4 +97,25 @@ class AdminManagementTest extends TestCase
         auth()->logout();
         $this->post('/admin/login', ['username' => 'bos', 'password' => 'rahasia123', 'remember' => '1'])->assertRedirect(route('admin.dashboard'))->assertCookie($cookie);
     }
+
+    public function test_a_super_admins_own_account_is_on_the_profile_page_instead_of_the_list(): void
+    {
+        $super = User::factory()->create(['username' => 'bos', 'password' => 'rahasia123'])->refresh();
+        $staff = User::factory()->regularAdmin()->create(['username' => 'staf']);
+        $update = 'action="'.route('admin.admins.update', $super).'"';
+
+        $this->actingAs($super)->get('/admin/admins')->assertOk()->assertSee('Daftar admin (1)')->assertSee('staf')->assertDontSee($update, false);
+        $this->get('/admin/password')->assertOk()->assertSee('Data akun')->assertSee($update, false)->assertSee('Owner Resmi: tampil');
+        $this->from('/admin/password')->patch(route('admin.admins.store-visible', $super))->assertRedirect('/admin/password');
+        // actingAs keeps the object it was given; a real request loads the admin again.
+        $this->actingAs($super->refresh())->get('/admin/password')->assertSee('Owner Resmi: disembunyikan');
+
+        $data = ['name' => 'Zuto', 'username' => 'zuto', 'email' => 'zuto@example.com'];
+        $this->from('/admin/password')->followingRedirects()->put(route('admin.admins.update', $super), $data + ['current_password' => 'salah'])->assertSee('Password kamu salah.');
+        $this->from('/admin/password')->put(route('admin.admins.update', $super), $data + ['current_password' => 'rahasia123'])->assertRedirect('/admin/password')->assertSessionHas('success');
+        $this->assertSame('zuto', $super->refresh()->username);
+
+        // Regular admins cannot change these, so they do not see them.
+        $this->actingAs($staff)->get('/admin/password')->assertOk()->assertDontSee('Data akun')->assertDontSee('Owner Resmi: ');
+    }
 }

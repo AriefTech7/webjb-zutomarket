@@ -2,7 +2,7 @@
 @section('title', 'Owner Web')
 @section('admin-title', 'Owner Web')
 @section('admin-content')
-    <p class="muted mb-5"><strong class="text-white">Admin</strong> hanya bisa melihat dan mengedit akun game miliknya sendiri. <strong class="text-white">Super admin</strong> bisa mengubah semua data toko dan mengatur admin. Buat akun admin hanya untuk orang yang dipercaya. Admin baru login di <strong>/admin/login</strong> memakai username dan password.</p>
+    <p class="muted mb-5"><strong class="text-white">Admin</strong> hanya bisa melihat dan mengedit akun game miliknya sendiri. <strong class="text-white">Super admin</strong> bisa mengubah semua data toko dan mengatur admin. Buat akun admin hanya untuk orang yang dipercaya. Admin baru login di <strong>{{ route('login') }}</strong> memakai username dan password.</p>
 
     <details class="mb-8" @if ($errors->hasAny(['name', 'username', 'email', 'password']) || old('username')) open @endif>
         <summary class="btn inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden">
@@ -26,16 +26,16 @@
         </form>
     </details>
 
-    <h2 class="mb-3 text-lg font-bold">Daftar admin ({{ $admins->count() }})</h2>
+    <h2 class="text-lg font-bold">Daftar admin ({{ $admins->count() }})</h2>
+    <p class="muted mb-3 mt-1">Akunmu sendiri ada di <a class="font-bold text-lime-300 hover:underline" href="{{ route('admin.password') }}">Profil &amp; password</a>.</p>
     <div class="space-y-3">
-        @foreach ($admins as $admin)
+        @forelse ($admins as $admin)
             <div class="panel flex flex-wrap items-center justify-between gap-4 p-4 md:p-5">
                 <div class="flex min-w-0 items-center gap-3">
                 @include('layouts.avatar', ['user' => $admin, 'class' => 'size-11 shrink-0 rounded-full text-base', 'alt' => 'Foto '.$admin->username])
                 <div class="min-w-0">
                     <p class="flex flex-wrap items-center gap-1.5 font-bold text-white">{{ $admin->username }}
-                        <span class="rounded-full px-2 py-0.5 text-[10px] font-black uppercase {{ $admin->is_super_admin ? 'bg-amber-300/15 text-amber-300' : 'bg-white/10 text-slate-300' }}">{{ $admin->is_super_admin ? 'Super admin' : 'Admin' }}</span>
-                        @if ($admin->is(auth()->user()))<span class="rounded-full bg-lime-300/15 px-2 py-0.5 text-[10px] font-black uppercase text-lime-300">Kamu</span>@endif</p>
+                        <span class="rounded-full px-2 py-0.5 text-[10px] font-black uppercase {{ $admin->is_super_admin ? 'bg-amber-300/15 text-amber-300' : 'bg-white/10 text-slate-300' }}">{{ $admin->is_super_admin ? 'Super admin' : 'Admin' }}</span></p>
                     <p class="text-xs text-slate-400">{{ $admin->name }} · {{ $admin->email }} · dibuat {{ $admin->created_at?->format('d/m/Y') }} · {{ $admin->owned_accounts_count }} akun game</p>
                 </div>
                 </div>
@@ -61,9 +61,6 @@
                             <button class="btn">Simpan</button>
                         </form>
                     </details>
-                    @if ($admin->is(auth()->user()))
-                        <a class="btn-secondary w-full sm:w-auto" href="{{ route('admin.password') }}">Ganti password</a>
-                    @else
                         <details class="w-full sm:w-auto" @if ($bag->has('new_password') || ($bag->has('current_password') && ! old('username'))) open @endif>
                             <summary class="btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">Ganti password</summary>
                             <form method="POST" action="{{ route('admin.admins.password', $admin) }}" class="mt-3 grid gap-3 sm:w-96">
@@ -75,8 +72,6 @@
                                 <p class="muted text-xs">{{ $admin->username }} akan keluar dari perangkat lain dan harus login dengan password baru.</p>
                             </form>
                         </details>
-                    @endif
-                @unless ($admin->is(auth()->user()))
                     <details class="w-full sm:w-auto">
                         <summary class="btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ $admin->is_super_admin ? 'Jadikan admin biasa' : 'Jadikan super admin' }}</summary>
                         <form method="POST" action="{{ route('admin.admins.role', $admin) }}" class="mt-3 flex flex-wrap items-end gap-2">
@@ -96,9 +91,10 @@
                         </form>
                         <p class="muted mt-2 text-xs">Akun game milik {{ $admin->username }} dipindahkan ke kamu.</p>
                     </details>
-                @endunless
                 </div>
             </div>
-        @endforeach
+        @empty
+            <p class="panel p-10 text-center text-sm text-slate-400">Belum ada admin lain.</p>
+        @endforelse
     </div>
 @endsection

@@ -4,6 +4,10 @@
 @section('admin-content')
     @php($me = auth()->user())
     <div class="grid max-w-3xl gap-6">
+        @if ($me->is_super_admin)
+            @include('admin.own-account', ['me' => $me])
+        @endif
+
         <section class="panel p-6" aria-labelledby="avatar-title">
             <h2 id="avatar-title" class="text-lg font-black">Foto profil</h2>
             <p class="muted mt-1">Tampil di header Live Chat untuk pembeli saat kamu online, dan di pojok kanan atas dashboard. Foto otomatis dipotong persegi.</p>
