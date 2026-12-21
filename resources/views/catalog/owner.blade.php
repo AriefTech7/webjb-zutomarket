@@ -7,7 +7,7 @@
 
         <section class="panel mt-4 overflow-hidden" aria-labelledby="owner-name">
             @if ($owner->storeBannerUrl())
-                <img src="{{ $owner->storeBannerUrl() }}" alt="" class="aspect-[21/9] w-full object-cover md:aspect-[21/8]">
+                <img src="{{ $owner->storeBannerUrl() }}" alt="" width="1280" height="487" class="aspect-[1280/487] w-full object-cover">
             @else
                 <div class="owner-cover h-28 md:h-44" aria-hidden="true"></div>
             @endif

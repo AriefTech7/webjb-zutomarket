@@ -65,7 +65,7 @@ class OwnerPageTest extends TestCase
         $admin = User::factory()->regularAdmin()->create(['name' => 'Opal']);
         $this->put('/admin/profil/toko', [])->assertRedirect(route('login'));
 
-        $this->actingAs($admin)->get('/admin/password')->assertOk()->assertSee('Profil toko (Owner Resmi)');
+        $this->actingAs($admin)->get('/admin/password')->assertOk()->assertSee('Profil toko (Owner Resmi)')->assertSee('1280 × 487 piksel');
         $this->put('/admin/profil/toko', ['store_name' => 'Opal Store', 'store_bio' => 'Halo', 'store_banner' => UploadedFile::fake()->image('banner.png', 1600, 600)])->assertSessionHasNoErrors();
         $admin->refresh();
         $this->assertSame(['Opal Store', 'Halo'], [$admin->store_name, $admin->store_bio]);
