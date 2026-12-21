@@ -18,7 +18,11 @@
                 <form method="POST" action="{{ route('login') }}" class="login-form">
                     @csrf
                     <h1>Selamat datang!</h1>
-                    <p class="login-sub">Khusus admin. Kamu pembeli? <a href="{{ route('account.login') }}">Masuk di sini</a></p>
+                    {{-- A wave runs through the letters; screen readers get the sentence once, as plain text. --}}
+                    <p class="login-sub">
+                        <span class="sr-only">Lancar terus rezekinya boss</span>
+                        <span aria-hidden="true">@foreach (mb_str_split('Lancar terus rezekinya boss') as $letter)<span class="login-letter" style="--i: {{ $loop->index }}">{{ $letter }}</span>@endforeach</span>
+                    </p>
                     @include('layouts.flash', ['flashClass' => 'mt-5'])
                     <label for="username">Username</label>
                     <input id="username" name="username" type="text" class="field min-h-12" value="{{ old('username') }}" required maxlength="50" autocomplete="username" autocapitalize="none" autofocus placeholder="Masukkan username">

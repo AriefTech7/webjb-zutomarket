@@ -89,7 +89,7 @@ class AdminManagementTest extends TestCase
     public function test_admin_login_page_and_remember_me(): void
     {
         User::factory()->create(['username' => 'bos', 'password' => 'rahasia123']);
-        $this->get('/admin/login')->assertOk()->assertSee('name="remember"', false)->assertSee('zuto-maskot.webp', false)->assertDontSee('data-theme-toggle', false);
+        $this->get('/admin/login')->assertOk()->assertSee('name="remember"', false)->assertSee('zuto-maskot.webp', false)->assertSee('Lancar terus rezekinya boss')->assertDontSee('data-theme-toggle', false);
         $this->from('/admin/login')->followingRedirects()->post('/admin/login', ['username' => 'bos', 'password' => 'salah'])->assertSee('Username atau password tidak sesuai.')->assertSee('value="bos"', false);
 
         $cookie = auth()->guard()->getRecallerName();

@@ -433,9 +433,10 @@ html[data-accent='deepskyblue'][data-theme='light'] .store-hero { background: li
 .login-body { display: grid; gap: 1.25rem; }
 .login-form { width: 100%; max-width: 24rem; margin: 0 auto; }
 .login-form h1 { text-align: center; font-size: 1.6rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--login-accent); }
-.login-sub { margin-top: 0.4rem; text-align: center; font-size: 0.85rem; color: #cbd5e1; }
-.login-sub a { font-weight: 800; color: var(--login-accent); }
-.login-sub a:hover { text-decoration: underline; }
+.login-sub { margin-top: 0.5rem; text-align: center; font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
+.login-letter { display: inline-block; white-space: pre; animation: login-wave 3s ease-in-out calc(var(--i) * 0.06s) infinite; }
+@keyframes login-wave { 0%, 30%, 100% { transform: none; color: #e2e8f0; } 12% { transform: translateY(-0.4rem); color: var(--login-accent); } }
+@media (prefers-reduced-motion: reduce) { .login-letter { animation: none; } }
 .login-form > label { display: block; margin: 1.1rem 0 0.45rem; font-size: 0.9rem; font-weight: 800; }
 .login.login .field.field { border: 1.5px solid var(--login-accent); border-radius: 9999px; background: #00bfff14; padding-left: 1.25rem; color: #fff; color-scheme: dark; }
 .login.login .field.field::placeholder { color: #8fa3b8; }
