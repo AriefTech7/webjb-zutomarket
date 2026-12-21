@@ -15,7 +15,7 @@
                 <div class="flex items-end gap-4">
                     @include('layouts.avatar', ['user' => $owner, 'class' => 'relative -mt-10 size-20 shrink-0 rounded-2xl text-3xl ring-4 ring-[#101833] md:-mt-14 md:size-28 md:rounded-3xl md:text-4xl', 'alt' => 'Foto '.$owner->storeName()])
                     <div class="min-w-0 pt-3">
-                        <h1 id="owner-name" class="break-words text-2xl font-black leading-tight md:text-4xl">{{ $owner->storeName() }}</h1>
+                        <h1 id="owner-name" class="break-words text-2xl font-black leading-tight md:text-4xl">{{ $owner->storeName() }}@include('layouts.verified-badge', ['class' => 'size-6 md:size-8'])</h1>
                         <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 md:text-sm">
                             <span class="inline-flex items-center gap-1.5 font-bold text-lime-300">
                                 <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM9 12l2 2 4-4" /></svg>Owner resmi

@@ -31,7 +31,7 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
         GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
-        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee($big->storeUrl(), false);
+        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil', 'Toko Habis', 'Toko Rental'], $response->viewData('owners')->pluck('name')->all());
         $this->get($soldOut->storeUrl())->assertOk()->assertSee('Belum ada produk yang tersedia di toko ini.');
         $this->get($super->storeUrl())->assertOk()->assertSee('4 produk tersedia');
@@ -49,7 +49,7 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->create(['owner_id' => $owner->id, 'title' => 'Akun Sewa', 'is_rental' => true]);
 
         $this->assertStringEndsWith('/owner/'.$owner->id.'-baim-store', $owner->storeUrl());
-        $this->get($owner->storeUrl())->assertOk()->assertSee('Baim Store')->assertSee('Owner: Ibrahim')->assertSee('&lt;b&gt;IG&lt;/b&gt;', false)
+        $this->get($owner->storeUrl())->assertOk()->assertSee('Baim Store')->assertSee('Owner terverifikasi')->assertSee('Owner: Ibrahim')->assertSee('&lt;b&gt;IG&lt;/b&gt;', false)
             ->assertSee('1 produk tersedia')->assertSee('Akun Baim')->assertDontSee('Akun Laku')->assertDontSee('Akun Orang Lain')
             ->assertSee('data-chat-owner="'.$owner->id.'"', false)->assertDontSee('Akun Sewa')->assertSee('https://whatsapp.com/channel/0029AbC', false)->assertDontSee('login-rahasia');
         // An old or shortened address still finds the store; the product page links to it.
