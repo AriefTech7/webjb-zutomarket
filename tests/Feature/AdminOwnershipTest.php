@@ -73,7 +73,7 @@ class AdminOwnershipTest extends TestCase
         $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertSee('Akun game');
     }
 
-    public function test_the_super_admin_manages_every_account_and_the_admin_roles(): void
+    public function test_the_super_admin_manages_every_account(): void
     {
         $owner = User::factory()->create(['username' => 'razan', 'password' => 'rahasia123']);
         $bob = User::factory()->regularAdmin()->create(['username' => 'bob']);
@@ -87,13 +87,10 @@ class AdminOwnershipTest extends TestCase
         $this->assertSame($alice->id, $bobs->refresh()->owner_id);
         $this->put('/admin/accounts/'.$bobs->id, $this->formData($bobs, ['owner_id' => User::factory()->buyer()->create()->id]))->assertSessionHasErrors('owner_id');
 
-        // Roles: promote and demote others, never yourself.
-        $this->get('/admin/admins')->assertOk()->assertSee('Super admin')->assertSee('Jadikan super admin');
-        $this->patch('/admin/admins/'.$alice->id.'/role', ['current_password' => 'salah'])->assertSessionHasErrors('current_password');
-        $this->patch('/admin/admins/'.$alice->id.'/role', ['current_password' => 'rahasia123'])->assertSessionHas('success');
-        $this->assertTrue($alice->refresh()->is_super_admin);
-        $this->patch('/admin/admins/'.$owner->id.'/role', ['current_password' => 'rahasia123'])->assertSessionHasErrors('current_password');
-        $this->assertTrue($owner->refresh()->is_super_admin);
+        // Nobody becomes super admin from the dashboard.
+        $this->get('/admin/admins')->assertOk()->assertDontSee('Jadikan super admin')->assertDontSee('Jadikan admin biasa');
+        $this->patch('/admin/admins/'.$alice->id.'/role', ['current_password' => 'rahasia123'])->assertNotFound();
+        $this->assertFalse($alice->refresh()->is_super_admin);
 
         // Removing an admin keeps their accounts in the store, now owned by the super admin who removed them.
         $this->ownedAccount($bob, ['title' => 'Akun Bob Lain']);

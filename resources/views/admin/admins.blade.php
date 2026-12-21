@@ -73,15 +73,6 @@
                             </form>
                         </details>
                     <details class="w-full sm:w-auto">
-                        <summary class="btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ $admin->is_super_admin ? 'Jadikan admin biasa' : 'Jadikan super admin' }}</summary>
-                        <form method="POST" action="{{ route('admin.admins.role', $admin) }}" class="mt-3 flex flex-wrap items-end gap-2">
-                            @csrf @method('PATCH')
-                            <div class="min-w-48 flex-1"><label class="label text-xs" for="role-current-{{ $admin->id }}">Password kamu</label>
-                                <input id="role-current-{{ $admin->id }}" class="field" type="password" name="current_password" required autocomplete="current-password"></div>
-                            <button class="btn-secondary">Simpan peran</button>
-                        </form>
-                    </details>
-                    <details class="w-full sm:w-auto">
                         <summary class="btn-secondary cursor-pointer list-none text-rose-300 [&::-webkit-details-marker]:hidden">Hapus</summary>
                         <form method="POST" action="{{ route('admin.admins.destroy', $admin) }}" class="mt-3 flex flex-wrap items-end gap-2">
                             @csrf @method('DELETE')
