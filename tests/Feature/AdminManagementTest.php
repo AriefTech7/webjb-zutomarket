@@ -24,6 +24,9 @@ class AdminManagementTest extends TestCase
         $edit = ['name' => 'Staf Baru', 'username' => ' StafBaru ', 'email' => 'BARU@example.com'];
         $this->put('/admin/admins/'.$staff->id, $edit + ['current_password' => 'salah'])->assertSessionHasErrorsIn('admin'.$staff->id, 'current_password');
         $this->put('/admin/admins/'.$staff->id, [...$edit, 'email' => 'pembeli@example.com', 'username' => 'razan', 'current_password' => 'rahasia123'])->assertSessionHasErrorsIn('admin'.$staff->id, ['email', 'username']);
+        // The refused form opens again with what was typed.
+        $this->from('/admin/admins')->followingRedirects()->put('/admin/admins/'.$staff->id, $edit + ['current_password' => 'salah'])->assertSee('Password kamu salah.')
+            ->assertSee('aria-controls="admin-'.$staff->id.'-edit" aria-expanded="true"', false)->assertSee('aria-controls="admin-'.$staff->id.'-password" aria-expanded="false"', false);
         $this->put('/admin/admins/'.$staff->id, $edit + ['current_password' => 'rahasia123'])->assertSessionHas('success');
         $this->assertSame(['Staf Baru', 'stafbaru', 'baru@example.com'], [$staff->refresh()->name, $staff->username, $staff->email]);
         $this->assertFalse($staff->is_super_admin);
