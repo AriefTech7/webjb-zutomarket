@@ -300,14 +300,15 @@ class GameAccount extends Model
     }
 
     /**
-     * WhatsApp number that handles this account: its own seller, else the store (rental number for rentals).
-     * An owner's rental goes to that owner's own store number (Profil toko), as they hand over the account.
+     * WhatsApp number that handles this account: its own seller, else the owner's store number (Profil toko),
+     * else the store (rental number for rentals). Owners sell and hand over their own accounts, so buyers and
+     * renters talk to them directly; the super admin's accounts use the store numbers.
      */
     public function contactNumber(): string
     {
-        $ownerRental = $this->is_rental && $this->owner && ! $this->owner->is_super_admin ? (string) $this->owner->store_whatsapp : '';
+        $ownerNumber = $this->owner && ! $this->owner->is_super_admin ? (string) $this->owner->store_whatsapp : '';
 
-        return $this->seller_whatsapp ?: $ownerRental ?: ($this->is_rental ? Setting::valueFor('whatsapp_rental_number') : '') ?: Setting::valueFor('whatsapp_number');
+        return $this->seller_whatsapp ?: $ownerNumber ?: ($this->is_rental ? Setting::valueFor('whatsapp_rental_number') : '') ?: Setting::valueFor('whatsapp_number');
     }
 
     private function whatsappLink(string $message, bool $requireAvailable = true): ?string

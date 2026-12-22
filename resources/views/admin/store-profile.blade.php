@@ -23,7 +23,7 @@
         <div><label class="label" for="store_name">Nama toko</label><input class="field" id="store_name" name="store_name" value="{{ old('store_name', $me->store_name) }}" maxlength="50" placeholder="{{ $me->name }}"></div>
         <div><label class="label" for="store_owner_name">Nama owner</label><input class="field" id="store_owner_name" name="store_owner_name" value="{{ old('store_owner_name', $me->store_owner_name) }}" maxlength="60" placeholder="Nama pemilik toko"></div>
         <div><label class="label" for="store_whatsapp">Nomor WhatsApp</label><input class="field" id="store_whatsapp" name="store_whatsapp" type="tel" inputmode="tel" value="{{ old('store_whatsapp', $me->store_whatsapp) }}" maxlength="20" placeholder="081234567890">
-            <p class="muted mt-2 text-xs">Untuk tombol Hubungi Owner di halaman toko, dan penyewa akun rental milikmu menghubungi nomor ini.</p></div>
+            <p class="muted mt-2 text-xs">Untuk tombol Hubungi Owner di halaman toko. Pembeli dan penyewa akunmu (tombol Beli, Chat WA, cicilan, keranjang) juga menghubungi nomor ini.</p></div>
         <div><label class="label" for="store_channel_url">Link saluran WhatsApp</label><input class="field" id="store_channel_url" name="store_channel_url" type="url" value="{{ old('store_channel_url', $me->store_channel_url) }}" maxlength="255" placeholder="https://whatsapp.com/channel/..."></div>
     </div>
     <div><label class="label" for="store_bio">Tentang toko</label><textarea class="field" id="store_bio" name="store_bio" rows="5" maxlength="1000" placeholder="Ceritakan tokomu, garansi, dan akun sosial media.">{{ old('store_bio', $me->store_bio) }}</textarea></div>
