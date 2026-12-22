@@ -16,6 +16,12 @@ use Illuminate\View\View;
  */
 class OwnerController extends Controller
 {
+    /** /owner: every owner from the home page's "Owner Resmi" strip, as a grid. */
+    public function index(): View
+    {
+        return view('catalog.owners', ['owners' => User::ownerDirectory()->paginate(24)]);
+    }
+
     /** /owner/12-nama-toko: the number finds the owner, the rest is only for reading. */
     public function show(string $owner): View|RedirectResponse
     {

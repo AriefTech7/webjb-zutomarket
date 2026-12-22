@@ -39,6 +39,23 @@ class OwnerPageTest extends TestCase
         $response->assertSeeInOrder(['id="home-available"', 'id="home-owners"', 'id="home-sold"'], false);
     }
 
+    public function test_lihat_semua_opens_every_visible_owner(): void
+    {
+        $big = User::factory()->regularAdmin()->create(['name' => 'Toko Besar']);
+        $empty = User::factory()->regularAdmin()->create(['name' => 'Toko Baru']);
+        User::factory()->regularAdmin()->create(['name' => 'Toko Tersembunyi', 'store_visible' => false]);
+        User::factory()->create(['name' => 'Zuto Pusat']);
+        GameAccount::factory()->count(2)->create(['owner_id' => $big->id]);
+
+        $this->get('/')->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Lihat semua');
+        $response = $this->get('/owner')->assertOk()->assertSee('Owner Resmi')->assertSee('2 produk')->assertSee('Belum ada produk')
+            ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
+            ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');
+        // A store page leads back to this list.
+        $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Kembali ke Owner Resmi');
+        $this->assertSame(['Toko Besar', 'Toko Baru'], $response->viewData('owners')->pluck('name')->all());
+    }
+
     public function test_the_store_page_shows_the_profile_and_only_that_owners_available_products(): void
     {
         $owner = User::factory()->regularAdmin()->create(['name' => 'Baim', 'username' => 'login-rahasia', 'store_name' => 'Baim Store', 'store_owner_name' => 'Ibrahim', 'store_bio' => "Aman dan bergaransi\n<b>IG</b>: @baim",

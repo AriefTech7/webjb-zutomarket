@@ -88,12 +88,12 @@
             </section>
         @endif
 
-        <section class="{{ $flashSale->isNotEmpty() ? 'mt-12' : 'mt-6' }}" aria-labelledby="home-available">
+        <section class="{{ $flashSale->isNotEmpty() ? 'mt-7 md:mt-12' : 'mt-6' }}" aria-labelledby="home-available">
             @include('catalog.section-heading', ['id' => 'home-available', 'title' => 'Produk Terbaru', 'url' => route('catalog.all', ['available' => 1]).'#katalog'])
             <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
                 @forelse ($available as $account)
-                    {{-- The 7th and 8th only on 4-column screens, so every row is full. --}}
-                    <div @class(['contents' => $loop->index < 6, 'hidden xl:contents' => $loop->index >= 6])>@include('catalog.account-card', ['account' => $account])</div>
+                    {{-- 4 on phones, 6 on 3-column screens, 8 on 4-column screens, so every row is full. --}}
+                    <div @class(['contents' => $loop->index < 4, 'hidden md:contents' => $loop->index >= 4 && $loop->index < 6, 'hidden xl:contents' => $loop->index >= 6])>@include('catalog.account-card', ['account' => $account])</div>
                 @empty
                     <p class="panel col-span-full p-8 text-center text-sm text-slate-400">Belum ada akun yang tersedia.</p>
                 @endforelse
@@ -101,8 +101,8 @@
         </section>
 
         @if ($rentals->isNotEmpty())
-            <section class="mt-12" aria-labelledby="home-rental">
-                @include('catalog.section-heading', ['id' => 'home-rental', 'title' => 'Rental Akun', 'subtitle' => 'Sewa akun dengan paket durasi'])
+            <section class="mt-7 md:mt-12" aria-labelledby="home-rental">
+                @include('catalog.section-heading', ['id' => 'home-rental', 'title' => 'Rental Akun'])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($rentals as $account)
                         @include('catalog.rental-card', ['account' => $account])
@@ -116,7 +116,7 @@
         @endif
 
         @if ($sold->isNotEmpty())
-            <section class="mt-12" aria-labelledby="home-sold">
+            <section class="mt-7 md:mt-12" aria-labelledby="home-sold">
                 @include('catalog.section-heading', ['id' => 'home-sold', 'title' => 'Produk Terjual', 'subtitle' => 'Akun yang baru saja laku'])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($sold as $account)

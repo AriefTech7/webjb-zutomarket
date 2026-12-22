@@ -65,11 +65,8 @@ class CatalogController extends Controller
             'rentals' => GameAccount::with(['category', 'rentalPackages'])->rental()->orderByRaw("CASE WHEN status = 'available' THEN 0 ELSE 1 END")->latest()->orderByDesc('id')->limit(4)->get(),
             'sold' => GameAccount::with('category')->forSale()->where('status', 'sold')->orderByDesc('sold_at')->orderByDesc('id')->limit(4)->get(),
             'infos' => InfoPost::ordered()->limit(12)->get(),
-            // "Owner Resmi": the admins listed at Owner Web, also without products yet, most products first (rentals do not count).
-            // The super admin is the store itself, so not listed; their store page still works.
-            'owners' => User::storeOwners()->where('is_super_admin', false)
-                ->withCount(['ownedAccounts as products_count' => fn ($q) => $q->forSale()->where('status', 'available')])
-                ->orderByDesc('products_count')->orderBy('name')->limit(30)->get(),
+            // "Owner Resmi" strip; "Lihat semua" opens /owner with every owner.
+            'owners' => User::ownerDirectory()->limit(30)->get(),
         ]);
     }
 
