@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\GameAccount;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -54,6 +55,27 @@ class OwnerPageTest extends TestCase
         // A store page leads back to this list.
         $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Kembali ke Owner Resmi');
         $this->assertSame(['Toko Besar', 'Toko Baru'], $response->viewData('owners')->pluck('name')->all());
+    }
+
+    public function test_buyers_of_an_owners_account_message_the_owner(): void
+    {
+        Setting::create(['key' => 'whatsapp_number', 'value' => '6280000000000']);
+        $owner = User::factory()->regularAdmin()->create(['store_whatsapp' => '6281111111111']);
+        $noNumber = User::factory()->regularAdmin()->create();
+        $mine = GameAccount::factory()->create(['owner_id' => $owner->id, 'title' => 'Akun Owner']);
+        $fallback = GameAccount::factory()->create(['owner_id' => $noNumber->id]);
+        $store = GameAccount::factory()->create(['owner_id' => User::factory()->create()->id, 'use_gateway' => false]);
+
+        // Beli Sekarang, Chat admin WA and the installment question all go to the owner.
+        $page = $this->get('/akun/'.$mine->slug)->assertOk();
+        $this->assertSame(3, substr_count($page->getContent(), 'https://wa.me/6281111111111?'));
+        $this->get('/akun/'.$fallback->slug)->assertOk()->assertSee('wa.me/6280000000000', false);
+        $this->get('/akun/'.$store->slug)->assertOk()->assertSee('wa.me/6280000000000', false)->assertDontSee('wa.me/6281111111111', false);
+
+        // The cart sends one WhatsApp order to each: the owner and the store.
+        $html = $this->getJson('/keranjang/accounts?'.http_build_query(['ids' => [$mine->id, $fallback->id]]))->assertOk()->json('html');
+        $this->assertStringContainsString('wa.me/6281111111111', $html);
+        $this->assertStringContainsString('wa.me/6280000000000', $html);
     }
 
     public function test_the_store_page_shows_the_profile_and_only_that_owners_available_products(): void
