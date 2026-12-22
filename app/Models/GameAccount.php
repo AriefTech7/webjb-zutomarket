@@ -126,14 +126,14 @@ class GameAccount extends Model
     }
 
     /**
-     * Accounts this admin may see and edit in the admin area: all for the super admin, otherwise their own accounts for sale.
+     * Accounts this admin may see and edit in the admin area: all for the super admin, otherwise their own (for sale and rental).
      *
      * @param  Builder<self>  $query
      */
     public function scopeManageableBy(Builder $query, User $admin): void
     {
         if (! $admin->is_super_admin) {
-            $query->where('owner_id', $admin->id)->where('is_rental', false);
+            $query->where('owner_id', $admin->id);
         }
     }
 
@@ -299,10 +299,15 @@ class GameAccount extends Model
         return collect([$this->description, $this->specifications])->map(fn (?string $text): string => trim((string) $text))->filter()->unique()->implode("\n\n");
     }
 
-    /** WhatsApp number that handles this account: its own seller, else the store (rental number for rentals). */
+    /**
+     * WhatsApp number that handles this account: its own seller, else the store (rental number for rentals).
+     * An owner's rental goes to that owner's own store number (Profil toko), as they hand over the account.
+     */
     public function contactNumber(): string
     {
-        return $this->seller_whatsapp ?: ($this->is_rental ? Setting::valueFor('whatsapp_rental_number') : '') ?: Setting::valueFor('whatsapp_number');
+        $ownerRental = $this->is_rental && $this->owner && ! $this->owner->is_super_admin ? (string) $this->owner->store_whatsapp : '';
+
+        return $this->seller_whatsapp ?: $ownerRental ?: ($this->is_rental ? Setting::valueFor('whatsapp_rental_number') : '') ?: Setting::valueFor('whatsapp_number');
     }
 
     private function whatsappLink(string $message, bool $requireAvailable = true): ?string
