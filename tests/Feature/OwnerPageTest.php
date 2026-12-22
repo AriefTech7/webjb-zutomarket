@@ -51,6 +51,8 @@ class OwnerPageTest extends TestCase
         $response = $this->get('/owner')->assertOk()->assertSee('Owner Resmi')->assertSee('2 produk')->assertSee('Belum ada produk')
             ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
             ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');
+        // A store page leads back to this list.
+        $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Kembali ke Owner Resmi');
         $this->assertSame(['Toko Besar', 'Toko Baru'], $response->viewData('owners')->pluck('name')->all());
     }
 

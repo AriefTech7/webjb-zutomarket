@@ -3,7 +3,7 @@
 @section('description', \Illuminate\Support\Str::limit($owner->store_bio ?: 'Akun game dari '.$owner->storeName().', owner resmi di ZutoMarket.', 150))
 @section('content')
     <div class="shell py-6 md:py-8">
-        <a class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 hover:text-white" href="{{ route('catalog.all') }}"><span aria-hidden="true">←</span> Kembali ke katalog</a>
+        <a class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 hover:text-white" href="{{ route('owners.index') }}"><span aria-hidden="true">←</span> Kembali ke Owner Resmi</a>
 
         <section class="panel mt-4 overflow-hidden" aria-labelledby="owner-name">
             @if ($owner->storeBannerUrl())
