@@ -73,6 +73,17 @@ class User extends Authenticatable
         $query->where('is_admin', true)->where('store_visible', true);
     }
 
+    /**
+     * "Owner Resmi" (home strip and /owner): visible admins, also without products yet, most products first.
+     * The super admin is the store itself, so not listed (their store page still works); rentals do not count.
+     */
+    public function scopeOwnerDirectory(Builder $query): void
+    {
+        $query->storeOwners()->where('is_super_admin', false)
+            ->withCount(['ownedAccounts as products_count' => fn ($q) => $q->forSale()->where('status', 'available')])
+            ->orderByDesc('products_count')->orderBy('name');
+    }
+
     public function storeName(): string
     {
         return trim((string) $this->store_name) ?: $this->name;
