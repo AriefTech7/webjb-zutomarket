@@ -102,7 +102,7 @@
 
         @if ($rentals->isNotEmpty())
             <section class="mt-7 md:mt-12" aria-labelledby="home-rental">
-                @include('catalog.section-heading', ['id' => 'home-rental', 'title' => 'Rental Akun', 'subtitle' => 'Sewa akun dengan paket durasi'])
+                @include('catalog.section-heading', ['id' => 'home-rental', 'title' => 'Rental Akun'])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($rentals as $account)
                         @include('catalog.rental-card', ['account' => $account])
