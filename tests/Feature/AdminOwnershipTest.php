@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\GameAccount;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -63,22 +64,43 @@ class AdminOwnershipTest extends TestCase
         $alice = User::factory()->regularAdmin()->create();
         $this->actingAs($alice);
 
-        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts', '/admin/messages', '/admin/rentals', '/admin/accounts/create?rental=1'] as $page) {
+        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts', '/admin/messages'] as $page) {
             $this->get($page)->assertForbidden();
         }
         $this->put('/admin/settings', ['store_name' => 'Dibajak', 'whatsapp_number' => '6281234567890', 'whatsapp_default_message' => 'x'])->assertForbidden();
-        foreach (['/admin', '/admin/accounts', '/admin/accounts/create'] as $page) {
+        foreach (['/admin', '/admin/accounts', '/admin/accounts/create', '/admin/rentals', '/admin/accounts/create?rental=1'] as $page) {
             $this->get($page)->assertOk();
         }
-        $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertDontSee('Pesan masuk')->assertDontSee('Rental')->assertSee('Akun game');
+        $this->get('/admin')->assertDontSee('Pengaturan WhatsApp')->assertDontSee('Pesanan website')->assertDontSee('Pesan masuk')->assertSee('Akun game')->assertSee('Rental akun');
+    }
 
-        // Not by sending the form either, and a rental handed to them stays with the super admin.
-        $sale = $this->ownedAccount($alice);
-        $this->put('/admin/accounts/'.$sale->id, $this->formData($sale, ['is_rental' => 1, 'packages' => [['duration' => '1 Hari', 'price' => 50000]]]))->assertForbidden();
-        $this->assertFalse($sale->refresh()->is_rental);
-        $rental = $this->ownedAccount($alice, ['title' => 'Sewa Titipan', 'is_rental' => true]);
-        $this->get('/admin/accounts/'.$rental->id.'/edit')->assertForbidden();
-        $this->patch('/admin/rentals/'.$rental->id.'/status', ['status' => 'rented'])->assertForbidden();
+    public function test_an_owner_posts_and_runs_their_own_rentals(): void
+    {
+        Setting::create(['key' => 'whatsapp_rental_number', 'value' => '6287777777777']);
+        $alice = User::factory()->regularAdmin()->create(['username' => 'alice', 'store_whatsapp' => '6281111111111']);
+        $bob = User::factory()->regularAdmin()->create(['username' => 'bob']);
+        $bobs = $this->ownedAccount($bob, ['title' => 'Sewa Bob', 'is_rental' => true]);
+        $bobs->rentalPackages()->create(['duration' => '1 Hari', 'price' => 40000]);
+        $this->actingAs($alice);
+
+        $sale = $this->ownedAccount($alice, ['title' => 'Sewa Alice']);
+        $this->put('/admin/accounts/'.$sale->id, $this->formData($sale, ['is_rental' => 1, 'packages' => [['duration' => '1 Hari', 'price' => 50000]]]))->assertSessionHasNoErrors();
+        $this->assertTrue($sale->refresh()->is_rental);
+        $this->assertSame($alice->id, $sale->owner_id);
+
+        // Only their own rentals, in the rental menu and not under Akun game.
+        $this->get('/admin/rentals')->assertOk()->assertSee('Sewa Alice')->assertDontSee('Sewa Bob');
+        $this->get('/admin/accounts')->assertOk()->assertDontSee('Sewa Alice');
+        $this->get('/admin/accounts/'.$sale->id.'/edit')->assertOk();
+        $this->patch('/admin/rentals/'.$sale->id.'/status', ['status' => 'rented'])->assertRedirect();
+        $this->assertSame('rented', $sale->refresh()->status);
+        $this->get('/admin/accounts/'.$bobs->id.'/edit')->assertForbidden();
+        $this->patch('/admin/rentals/'.$bobs->id.'/status', ['status' => 'rented'])->assertForbidden();
+
+        // Renters message the owner's own number; an owner without one falls back to the store's rental number.
+        $this->patch('/admin/rentals/'.$sale->id.'/status', ['status' => 'available']);
+        $this->get('/akun/'.$sale->slug)->assertOk()->assertSee('wa.me/6281111111111', false)->assertDontSee('wa.me/6287777777777', false);
+        $this->get('/akun/'.$bobs->slug)->assertOk()->assertSee('wa.me/6287777777777', false);
     }
 
     public function test_the_super_admin_manages_every_account(): void

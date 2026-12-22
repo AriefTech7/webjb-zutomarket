@@ -43,7 +43,7 @@ class AdminController extends Controller
             'stockSegments' => [
                 ['label' => 'Tersedia', 'value' => $countWhere(fn ($row): bool => $row->status === 'available' && ! $row->is_rental), 'color' => 'var(--viz-available)'],
                 ['label' => 'Terjual', 'value' => $sold, 'color' => 'var(--viz-sold)'],
-                ...($admin->is_super_admin ? [['label' => 'Rental', 'value' => $countWhere(fn ($row): bool => $row->is_rental && $row->status !== 'sold'), 'color' => 'var(--viz-rental)']] : []),
+                ['label' => 'Rental', 'value' => $countWhere(fn ($row): bool => $row->is_rental && $row->status !== 'sold'), 'color' => 'var(--viz-rental)'],
                 ['label' => 'Draft', 'value' => $countWhere(fn ($row): bool => $row->status === 'draft' && ! $row->is_rental), 'color' => 'var(--viz-draft)'],
             ],
             'monthRevenue' => (int) $mine()->where('status', 'sold')->where('sold_at', '>=', $monthStart->utc())->sum('price')
@@ -223,7 +223,6 @@ class AdminController extends Controller
         if ($account) {
             $this->authorizeAccount($request, $account);
         }
-        abort_if($request->boolean('rental') && ! $request->user()->is_super_admin, 403);
 
         return view('admin.account-form', [
             'account' => $account ?? new GameAccount,
@@ -261,8 +260,6 @@ class AdminController extends Controller
 
     private function saveAccount(Request $request, GameAccount $account): RedirectResponse
     {
-        // Rentals are the store's own (Admin > Rental akun, super admin only).
-        abort_if($request->boolean('is_rental') && ! $request->user()->is_super_admin, 403);
         $this->normaliseMoney($request, ['price', 'original_price']);
         $data = $request->validate([
             'title' => 'required|string|max:150',
@@ -391,7 +388,7 @@ class AdminController extends Controller
         return back()->with('success', $accounts->count().' akun berhasil dihapus.');
     }
 
-    /** Admins only touch accounts for sale they own; the super admin may touch all accounts. */
+    /** Admins only touch accounts (for sale and rental) they own; the super admin may touch all of them. */
     private function authorizeAccount(Request $request, GameAccount $account): void
     {
         abort_unless($request->user()->canManage($account), 403, 'Akun ini milik admin lain.');

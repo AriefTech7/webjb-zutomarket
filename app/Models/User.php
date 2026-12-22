@@ -131,10 +131,10 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
-    /** The super admin edits every account; other admins only the accounts for sale they own (rentals are the store's). */
+    /** The super admin edits every account; other admins only the accounts (for sale and rental) they own. */
     public function canManage(GameAccount $account): bool
     {
-        return $this->is_admin && ($this->is_super_admin || ($account->owner_id === $this->id && ! $account->is_rental));
+        return $this->is_admin && ($this->is_super_admin || $account->owner_id === $this->id);
     }
 
     /** @return list<int> */
