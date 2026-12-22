@@ -82,7 +82,7 @@
                 ])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($flashSale as $account)
-                        @include('catalog.account-card', ['account' => $account])
+                        @include('catalog.account-card', ['account' => $account, 'actions' => false])
                     @endforeach
                 </div>
             </section>
@@ -92,8 +92,8 @@
             @include('catalog.section-heading', ['id' => 'home-available', 'title' => 'Produk Terbaru', 'url' => route('catalog.all', ['available' => 1]).'#katalog'])
             <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
                 @forelse ($available as $account)
-                    {{-- The 7th and 8th only on 4-column screens, so every row is full. --}}
-                    <div @class(['contents' => $loop->index < 6, 'hidden xl:contents' => $loop->index >= 6])>@include('catalog.account-card', ['account' => $account])</div>
+                    {{-- 4 on phones, 6 on 3-column screens, 8 on 4-column screens, so every row is full. --}}
+                    <div @class(['contents' => $loop->index < 4, 'hidden md:contents' => $loop->index >= 4 && $loop->index < 6, 'hidden xl:contents' => $loop->index >= 6])>@include('catalog.account-card', ['account' => $account, 'actions' => false])</div>
                 @empty
                     <p class="panel col-span-full p-8 text-center text-sm text-slate-400">Belum ada akun yang tersedia.</p>
                 @endforelse
@@ -120,7 +120,7 @@
                 @include('catalog.section-heading', ['id' => 'home-sold', 'title' => 'Produk Terjual', 'subtitle' => 'Akun yang baru saja laku'])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($sold as $account)
-                        @include('catalog.account-card', ['account' => $account])
+                        @include('catalog.account-card', ['account' => $account, 'actions' => false])
                     @endforeach
                 </div>
             </section>
