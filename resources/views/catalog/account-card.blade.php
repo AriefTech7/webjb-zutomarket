@@ -45,8 +45,8 @@
             </div>
         </div>
     </a>
-    {{-- Share / Suka / Keranjang. Labels sit under the icon on narrow cards and beside it on wide ones. Left out on the home page ('actions' => false). --}}
-    @if ($actions ?? true)
+    {{-- Share / Suka / Keranjang. Labels sit under the icon on narrow cards and beside it on wide ones. Only on the wishlist page ('actions' => true), where Suka removes an account; everywhere else the card stays clean and the buttons are on the product page. --}}
+    @if ($actions ?? false)
     <div class="@container mt-auto px-2 pb-2 md:px-3 md:pb-3">
         <div class="grid grid-cols-[1fr_1fr_1.35fr] gap-1 @[15rem]:gap-2">
             <button type="button" class="card-action" data-share-url="{{ route('accounts.show', $account->slug) }}" data-share-title="{{ $account->title }}" aria-label="Bagikan {{ $account->title }}">

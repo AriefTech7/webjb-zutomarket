@@ -22,11 +22,9 @@ class WishlistTest extends TestCase
     {
         $account = GameAccount::factory()->create();
 
-        // Home cards are kept clean (no Share / Suka / Keranjang); the catalog list keeps them.
+        // Product cards are kept clean (no Share / Suka / Keranjang); the buttons are on the product page.
         $this->get('/')->assertOk()->assertDontSee('data-wishlist-toggle="'.$account->id.'"', false)
             ->assertDontSee('data-share-url', false)->assertSee(route('rental'), false)->assertSee('Rental Akun');
-        $this->get('/katalog')->assertOk()->assertSee('data-wishlist-toggle="'.$account->id.'"', false)
-            ->assertSee('data-cart-toggle="'.$account->id.'"', false);
         $this->get('/profil')->assertOk()->assertSee(route('wishlist'), false)->assertSee('data-wishlist-count', false);
         $this->get('/akun/'.$account->slug)->assertOk()->assertSee('data-wishlist-toggle="'.$account->id.'"', false)
             ->assertSee('aria-pressed="false"', false);

@@ -12,18 +12,21 @@ class CartTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_product_cards_have_share_like_and_cart_buttons(): void
+    public function test_share_like_and_cart_are_on_the_product_page_not_on_cards(): void
     {
         $available = GameAccount::factory()->create(['title' => 'Akun Siap']);
         GameAccount::factory()->create(['title' => 'Akun Laku', 'status' => 'sold']);
 
-        $this->get('/katalog')->assertOk()
-            ->assertSee('data-share-url="'.route('accounts.show', $available->slug).'"', false)->assertSee('Share')
-            ->assertSee('data-wishlist-toggle="'.$available->id.'"', false)->assertSee('Suka')
-            ->assertSee('data-cart-toggle="'.$available->id.'"', false)->assertSee('Keranjang')
-            ->assertSee(route('cart'), false);
+        // Product cards stay clean; the header still links to the cart.
+        $this->get('/katalog')->assertOk()->assertSee('Akun Siap')->assertSee(route('cart'), false)
+            ->assertDontSee('data-share-url=', false)->assertDontSee('data-wishlist-toggle=', false)->assertDontSee('data-cart-toggle=', false);
         $this->get('/katalog?status=sold')->assertOk()->assertSee('Akun Laku')->assertDontSee('data-cart-toggle=', false);
-        $this->get('/akun/'.$available->slug)->assertOk()->assertSee('data-cart-toggle="'.$available->id.'"', false);
+        $this->get('/akun/'.$available->slug)->assertOk()->assertSee('data-cart-toggle="'.$available->id.'"', false)
+            ->assertSee('data-wishlist-toggle="'.$available->id.'"', false)->assertSee('data-share-url', false);
+        // The wishlist keeps the buttons, so Suka can take an account off the list.
+        $html = $this->getJson('/wishlist/accounts?'.http_build_query(['ids' => [$available->id]]))->assertOk()->json('html');
+        $this->assertStringContainsString('data-wishlist-toggle="'.$available->id.'"', $html);
+        $this->assertStringContainsString('data-cart-toggle="'.$available->id.'"', $html);
     }
 
     public function test_cart_page_lists_only_buyable_accounts_with_one_whatsapp_checkout_per_seller(): void
