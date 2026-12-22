@@ -88,7 +88,7 @@
             </section>
         @endif
 
-        <section class="{{ $flashSale->isNotEmpty() ? 'mt-12' : 'mt-6' }}" aria-labelledby="home-available">
+        <section class="{{ $flashSale->isNotEmpty() ? 'mt-7 md:mt-12' : 'mt-6' }}" aria-labelledby="home-available">
             @include('catalog.section-heading', ['id' => 'home-available', 'title' => 'Produk Terbaru', 'url' => route('catalog.all', ['available' => 1]).'#katalog'])
             <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
                 @forelse ($available as $account)
@@ -101,7 +101,7 @@
         </section>
 
         @if ($rentals->isNotEmpty())
-            <section class="mt-12" aria-labelledby="home-rental">
+            <section class="mt-7 md:mt-12" aria-labelledby="home-rental">
                 @include('catalog.section-heading', ['id' => 'home-rental', 'title' => 'Rental Akun', 'subtitle' => 'Sewa akun dengan paket durasi'])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($rentals as $account)
@@ -116,7 +116,7 @@
         @endif
 
         @if ($sold->isNotEmpty())
-            <section class="mt-12" aria-labelledby="home-sold">
+            <section class="mt-7 md:mt-12" aria-labelledby="home-sold">
                 @include('catalog.section-heading', ['id' => 'home-sold', 'title' => 'Produk Terjual', 'subtitle' => 'Akun yang baru saja laku'])
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
                     @foreach ($sold as $account)
