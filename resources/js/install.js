@@ -1,8 +1,9 @@
-// Its own key: closing the old bottom popup ('zutomarket-install-dismissed') must not hide the newer banner.
+// Holds when the banner was last shown. Its own key: closing the old bottom popup
+// ('zutomarket-install-dismissed') must not hide the newer banner.
 export const INSTALL_DISMISS_KEY = 'zutomarket-install-banner-dismissed';
-export const INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+export const INSTALL_SNOOZE_MS = 24 * 60 * 60 * 1000;
 
-/** Offer the install banner unless the app already runs installed or was dismissed in the last 7 days. */
+/** Offer the install banner once a day, never when the app already runs installed. */
 export function shouldOfferInstall(storage, now, isStandalone) {
     if (isStandalone) return false;
     try {
@@ -39,20 +40,19 @@ export function initialiseInstallPrompt() {
     // The banner tells every browser how to add the site (⋮ or Share, then "Tambahkan ke Layar Utama");
     // browsers that can install it straight away also get the "Pasang" button.
     box.hidden = false;
+    // Once a day: other pages today skip the banner, whether or not ✕ was pressed.
+    try {
+        storage?.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
+    } catch {
+        // Without storage the banner simply shows on every page.
+    }
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         deferredPrompt = event;
         accept.hidden = false;
     });
     window.addEventListener('appinstalled', hide);
-    box.querySelectorAll('[data-install-dismiss]').forEach((button) => button.addEventListener('click', () => {
-        try {
-            storage?.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
-        } catch {
-            // Without storage the prompt simply returns on the next visit.
-        }
-        hide();
-    }));
+    box.querySelectorAll('[data-install-dismiss]').forEach((button) => button.addEventListener('click', hide));
     accept.addEventListener('click', async () => {
         if (!deferredPrompt) return;
         deferredPrompt.prompt();
