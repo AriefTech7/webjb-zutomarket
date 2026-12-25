@@ -42,20 +42,19 @@ class OwnerPageTest extends TestCase
 
     public function test_lihat_semua_opens_every_visible_owner(): void
     {
-        $big = User::factory()->regularAdmin()->create(['name' => 'Toko Besar', 'store_whatsapp' => '6281211112222']);
+        $big = User::factory()->regularAdmin()->create(['name' => 'Toko Besar']);
         $empty = User::factory()->regularAdmin()->create(['name' => 'Toko Baru']);
         User::factory()->regularAdmin()->create(['name' => 'Toko Tersembunyi', 'store_visible' => false]);
         User::factory()->create(['name' => 'Zuto Pusat']);
         GameAccount::factory()->count(2)->create(['owner_id' => $big->id]);
 
-        $this->get('/')->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Lihat semua');
-        $response = $this->get('/owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('Belum ada produk')
+        $this->get('/')->assertOk()->assertSee('href="'.route('owners.index', ['tab' => 'owner']).'"', false)->assertSee('Lihat semua');
+        $response = $this->get('/owner?tab=owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('Belum ada produk')
             ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
-            ->assertSee('Partner Resmi ZutoMarket')->assertSee('Menampilkan 1–2 dari 2 partner')
-            ->assertSee('Chat via WhatsApp')->assertSee('https://wa.me/6281211112222', false)->assertSee('Lihat toko')
+            ->assertSee('Partner Resmi ZutoMarket')->assertSee('Menampilkan 1–2 dari 2 owner')->assertDontSee('Chat via WhatsApp')
             ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');
         // A store page leads back to this list.
-        $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Kembali ke Layanan');
+        $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index', ['tab' => 'owner']).'"', false)->assertSee('Kembali ke Layanan');
         $this->assertSame(['Toko Besar', 'Toko Baru'], $response->viewData('owners')->pluck('name')->all());
     }
 

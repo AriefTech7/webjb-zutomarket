@@ -64,7 +64,7 @@ class AdminOwnershipTest extends TestCase
         $alice = User::factory()->regularAdmin()->create();
         $this->actingAs($alice);
 
-        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/infos', '/admin/contacts', '/admin/messages'] as $page) {
+        foreach (['/admin/settings', '/admin/categories', '/admin/admins', '/admin/sales', '/admin/buyers', '/admin/banner', '/admin/partners', '/admin/infos', '/admin/contacts', '/admin/messages'] as $page) {
             $this->get($page)->assertForbidden();
         }
         $this->put('/admin/settings', ['store_name' => 'Dibajak', 'whatsapp_number' => '6281234567890', 'whatsapp_default_message' => 'x'])->assertForbidden();

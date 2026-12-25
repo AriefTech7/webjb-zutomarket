@@ -517,32 +517,41 @@ html[data-theme='light'] .owner-scene-pad { filter: drop-shadow(0 12px 14px #1e3
 .install-banner-btn:hover { transform: translateY(-1px); }
 
 /* Layanan (/owner): "Partner Resmi" cards. The poster has fixed colours so it looks the same in both themes. */
-.partner-tab { display: inline-flex; align-items: center; border-radius: 999px; background: #ff4f96; padding: 0.5rem 1rem; font-size: 0.8125rem; font-weight: 800; color: #ffffff; box-shadow: 0 8px 22px -6px #ff4f9680; }
+.partner-tab { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #a9c3ff40; padding: 0.5rem 1rem; font-size: 0.8125rem; font-weight: 800; transition: background 0.15s; }
+.partner-tab:hover { background: #a9c3ff1a; }
+.partner-tab.is-active { border-color: var(--color-lime-300); background: var(--color-lime-300); color: var(--color-slate-950); box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--color-lime-300) 55%, transparent); }
 .partner-page { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid #a9c3ff40; font-size: 0.75rem; font-weight: 800; transition: background 0.15s; }
 .partner-page:hover { background: #a9c3ff1a; }
-.partner-page.is-active { border-color: #ff4f96; background: #ff4f96; color: #ffffff; }
-.partner-card { display: flex; width: 100%; flex-direction: column; overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
-.partner-card:hover { transform: translateY(-3px); border-color: #ff4f9680; }
-.partner-poster { position: relative; display: flex; aspect-ratio: 1 / 1; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem; overflow: hidden; padding: 0.75rem; border-bottom: 4px solid #8b5cf6;
+.partner-page.is-active { border-color: var(--color-lime-300); background: var(--color-lime-300); color: var(--color-slate-950); }
+.partner-card { container-type: inline-size; display: flex; width: 100%; flex-direction: column; overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
+.partner-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--color-lime-300) 50%, transparent); }
+.partner-poster { position: relative; display: flex; aspect-ratio: 4 / 5; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem; overflow: hidden; padding: 0.75rem; border-bottom: 4px solid var(--color-lime-300);
     background:
-        radial-gradient(circle at 50% 115%, #ff4f9659, transparent 55%),
+        radial-gradient(circle at 50% 115%, #38bdf866, transparent 55%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8zM14 32l14 8v16M14 32L0 40v16' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E"),
-        linear-gradient(160deg, #2a2fb8, #4c2bd1 50%, #6a1fc4); }
-.partner-poster-title { display: flex; flex-direction: column; align-items: center; font-size: clamp(1.4rem, 6vw, 2.1rem); font-weight: 900; line-height: 0.9; letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 3px 0 #3b0f8c, 0 0 18px #c4b5fd99; }
-.partner-poster-title small { font-size: 0.42em; letter-spacing: 0.08em; color: #e9d5ff; text-shadow: 0 2px 0 #3b0f8c; }
+        linear-gradient(160deg, #071a45, #0f3a8f 55%, #0b74c9); }
+.partner-poster.has-image { padding: 0; }
+.partner-poster-title { display: flex; flex-direction: column; align-items: center; font-size: clamp(1.2rem, 15cqi, 2.1rem); font-weight: 900; line-height: 0.9; letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 3px 0 #04163d, 0 0 18px #7dd3fc99; }
+.partner-poster-title small { font-size: 0.42em; letter-spacing: 0.08em; color: #bae6fd; text-shadow: 0 2px 0 #04163d; }
 .partner-poster-pair { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .partner-poster-item { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 0.4rem; }
-.partner-poster-frame { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 0.35rem; border: 2px solid #ffffff; background: #1e1b4b; box-shadow: 0 6px 16px #1e1b4b80; }
-.partner-poster-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 999px; border: 1.5px solid #ffffff; background: #2e1065b3; padding: 0.1rem 0.55rem; font-size: 0.5625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: #ffffff; }
-.partner-poster-seal { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px; background: #ffffff; padding: 0.15rem 0.55rem; font-size: 0.5625rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #5b21b6; }
-.partner-label { font-size: 0.625rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #ff4f96; }
-.partner-contact { font-size: 1rem; font-weight: 900; color: #ff4f96; }
-.partner-btn { margin-top: 0.5rem; display: flex; min-height: 2.5rem; width: 100%; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 999px; background: #ff4f96; padding: 0.4rem 0.5rem; font-size: 0.6875rem; font-weight: 800; white-space: nowrap; color: #ffffff; box-shadow: 0 8px 20px -8px #ff4f96; transition: filter 0.15s; }
+.partner-poster-frame { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 0.35rem; border: 2px solid #ffffff; background: #071a45; box-shadow: 0 6px 16px #04163d80; }
+.partner-poster-frame.is-initial { display: flex; align-items: center; justify-content: center; }
+.partner-poster-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 999px; border: 1.5px solid #ffffff; background: #04163db3; padding: 0.1rem 0.55rem; font-size: 0.5625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: #ffffff; }
+.partner-poster-seal { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px; background: #ffffff; padding: 0.15rem 0.55rem; font-size: 0.5625rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #0b4a9c; }
+.partner-label { font-size: 0.625rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-lime-300); }
+.partner-contact { font-size: 1rem; font-weight: 900; color: var(--color-lime-300); }
+.partner-btn { margin-top: 0.5rem; display: flex; min-height: 2.5rem; width: 100%; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 999px; background: var(--color-lime-300); padding: 0.4rem 0.5rem; font-size: 0.6875rem; font-weight: 800; white-space: nowrap; color: var(--color-slate-950); box-shadow: 0 8px 20px -8px var(--color-lime-300); transition: filter 0.15s; }
 .partner-btn:hover { filter: brightness(1.08); }
 @media (min-width: 768px) {
-    .partner-poster { gap: 0.75rem; padding: 1rem 1.25rem; }
+    .partner-poster:not(.has-image) { gap: 0.75rem; padding: 1rem 1.25rem; }
     .partner-poster-pill, .partner-poster-seal { font-size: 0.625rem; }
     .partner-label { font-size: 0.6875rem; }
     .partner-contact { font-size: 1.125rem; }
     .partner-btn { font-size: 0.8125rem; }
+}
+/* Narrow cards (2 columns on small phones, the admin preview): the button text stays on one line. */
+@container (max-width: 190px) {
+    .partner-btn { padding-inline: 0.35rem; font-size: 0.625rem; }
+    .partner-label { font-size: 0.5625rem; }
 }
