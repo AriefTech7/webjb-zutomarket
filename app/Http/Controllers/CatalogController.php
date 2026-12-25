@@ -66,7 +66,7 @@ class CatalogController extends Controller
             'sold' => GameAccount::with('category')->forSale()->where('status', 'sold')->orderByDesc('sold_at')->orderByDesc('id')->limit(4)->get(),
             'infos' => InfoPost::ordered()->limit(12)->get(),
             // "Owner Resmi" strip; "Lihat semua" opens /owner with every owner.
-            'owners' => User::ownerDirectory()->limit(30)->get(),
+            'owners' => tap(User::ownerDirectory()->limit(30)->get(), User::loadMainGames(...)),
         ]);
     }
 
