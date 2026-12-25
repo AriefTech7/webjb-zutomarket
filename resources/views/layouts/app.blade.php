@@ -48,6 +48,25 @@
     {{-- The admin sign-in page (auth/login) is a design of its own, with its own logo and messages. --}}
     @php($ownDesign = $adminWorkspace || request()->routeIs('login'))
     @unless ($ownDesign)
+    @unless (request()->is(config('app.admin_path').'*'))
+        {{-- "Add to Home Screen" banner above the header. resources/js/install.js shows it; ✕ hides it for 7 days. --}}
+        <div data-install-prompt hidden class="install-banner" role="region" aria-labelledby="install-title">
+            <div class="shell relative z-10 flex items-center gap-3 py-2.5">
+                <img class="size-10 shrink-0 rounded-xl border border-[#f1d9a6] bg-[#ffffff] p-0.5 shadow-sm" src="{{ asset('images/icons/icon-192.png') }}" alt="" width="44" height="44">
+                <p id="install-title" class="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-[#334155] md:text-[13px]">
+                    Akses ZutoMarket lebih cepat dengan klik
+                    <svg class="install-banner-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="menu titik tiga" role="img" focusable="false"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
+                    lalu
+                    <svg class="install-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="tombol bagikan" role="img" focusable="false"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg>
+                    dan pilih “Tambah ke Layar Utama”
+                </p>
+                <button type="button" class="install-banner-btn" data-install-accept hidden>Pasang</button>
+                <button type="button" class="-m-1 shrink-0 p-1 text-[#475569] transition hover:text-[#0f172a]" data-install-dismiss aria-label="Tutup">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+            </div>
+        </div>
+    @endunless
     <header
         class="sticky top-0 z-40 border-b border-[#a9c3ff]/15 bg-[#070b1c]/90 shadow-lg shadow-[#020617]/10 backdrop-blur-xl">
         <div class="shell flex h-16 items-center gap-3 md:h-20 md:gap-4">
@@ -167,32 +186,6 @@
     </footer>
     @endunless
     @unless (request()->is(config('app.admin_path').'*'))
-        <div data-install-prompt hidden role="dialog" aria-labelledby="install-title"
-            class="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-md xl:inset-x-auto xl:bottom-6 xl:right-6 xl:w-[26rem]">
-            <div class="panel bg-[#101833] p-5 shadow-2xl shadow-[#020617]/70">
-                <div class="flex items-start gap-3">
-                    <img class="size-12 shrink-0 rounded-2xl" src="{{ asset('images/icons/icon-192.png') }}" alt="" width="48" height="48">
-                    <div class="min-w-0 flex-1">
-                        <h2 id="install-title" class="font-bold">Pasang Aplikasi ZutoMarket</h2>
-                        <p class="muted text-xs">Gratis, ringan, langsung dari home screen kamu.</p>
-                    </div>
-                    <button type="button" class="-m-1 p-1 text-slate-400 transition hover:text-white" data-install-dismiss aria-label="Tutup">✕</button>
-                </div>
-                <ul class="mt-4 space-y-3 text-sm">
-                    @foreach ([['Akses kilat', 'buka ZutoMarket langsung dari home screen, tanpa mengetik alamat.', 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z'], ['Tampilan penuh', 'layar penuh seperti aplikasi, tanpa address bar.', 'M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'], ['Selalu terbaru', 'katalog, flash sale, dan rental langsung dari website.', 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5']] as [$title, $description, $icon])
-                        <li class="flex gap-3">
-                            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-lime-300/10 text-lime-300"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ $icon }}" /></svg></span>
-                            <p class="text-slate-300"><strong class="text-white">{{ $title }}</strong> — {{ $description }}</p>
-                        </li>
-                    @endforeach
-                </ul>
-                <p class="mt-4 rounded-xl bg-white/5 p-3 text-xs text-slate-300" data-install-ios hidden>Di iPhone: ketuk tombol <strong>Bagikan</strong> di Safari, lalu pilih <strong>Tambah ke Layar Utama</strong>.</p>
-                <div class="mt-5 grid grid-cols-2 gap-3">
-                    <button type="button" class="btn-secondary" data-install-dismiss>Nanti saja</button>
-                    <button type="button" class="btn" data-install-accept>⬇ Pasang Sekarang</button>
-                </div>
-            </div>
-        </div>
         @include('layouts.bottom-nav')
         @include('layouts.chat-widget')
     @endunless
