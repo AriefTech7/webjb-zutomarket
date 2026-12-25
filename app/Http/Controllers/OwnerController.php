@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Partner;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -16,10 +17,17 @@ use Illuminate\View\View;
  */
 class OwnerController extends Controller
 {
-    /** /owner: every owner from the home page's "Owner Resmi" strip, as a grid. */
-    public function index(): View
+    /**
+     * /owner, the "Layanan" page with two tabs: "Partner Resmi" (default, Admin > Partner Resmi) and
+     * ?tab=owner, every owner from the home page strip.
+     */
+    public function index(Request $request): View
     {
-        return view('catalog.owners', ['owners' => User::ownerDirectory()->paginate(24)]);
+        if ($request->query('tab') === 'owner') {
+            return view('catalog.owners', ['tab' => 'owner', 'owners' => User::ownerDirectory()->paginate(24)->withQueryString()]);
+        }
+
+        return view('catalog.owners', ['tab' => 'partner', 'partners' => Partner::visible()->ordered()->paginate(24)]);
     }
 
     /** /owner/12-nama-toko: the number finds the owner, the rest is only for reading. */

@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminBannerController;
 use App\Http\Controllers\AdminBuyerController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminOrderController;
+use App\Http\Controllers\AdminPartnerController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminVoucherController;
@@ -149,6 +150,10 @@ Route::middleware(['auth', 'admin'])->prefix(config('app.admin_path'))->name('ad
         Route::post('/banner', [AdminBannerController::class, 'store'])->name('banner.store');
         Route::put('/banner/{banner}', [AdminBannerController::class, 'update'])->name('banner.update');
         Route::delete('/banner/{banner}', [AdminBannerController::class, 'destroy'])->name('banner.destroy');
+        Route::get('/partners', [AdminPartnerController::class, 'index'])->name('partners');
+        Route::post('/partners', [AdminPartnerController::class, 'store'])->name('partners.store');
+        Route::put('/partners/{partner}', [AdminPartnerController::class, 'update'])->name('partners.update');
+        Route::delete('/partners/{partner}', [AdminPartnerController::class, 'destroy'])->name('partners.destroy');
         Route::get('/infos', [AdminController::class, 'infos'])->name('infos');
         Route::post('/infos', [AdminController::class, 'saveInfo'])->name('infos.store');
         Route::put('/infos/{info}', [AdminController::class, 'saveInfo'])->name('infos.update');

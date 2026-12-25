@@ -10,8 +10,10 @@ test('shouldOfferInstall offers on a first visit and never when already installe
     assert.equal(shouldOfferInstall(storageWith(null), now, true), false);
 });
 
-test('shouldOfferInstall waits seven days after "Nanti saja"', () => {
+test('shouldOfferInstall shows the banner once a day', () => {
+    assert.equal(INSTALL_SNOOZE_MS, 24 * 60 * 60 * 1000);
     assert.equal(shouldOfferInstall(storageWith(String(now - 1000)), now, false), false);
+    assert.equal(shouldOfferInstall(storageWith(String(now - INSTALL_SNOOZE_MS + 60_000)), now, false), false);
     assert.equal(shouldOfferInstall(storageWith(String(now - INSTALL_SNOOZE_MS - 1)), now, false), true);
 });
 

@@ -32,7 +32,7 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
         GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
-        $response = $this->get('/')->assertOk()->assertSee('Owner Resmi')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
+        $response = $this->get('/')->assertOk()->assertSee('Layanan')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil', 'Toko Habis', 'Toko Rental'], $response->viewData('owners')->pluck('name')->all());
         $this->get($soldOut->storeUrl())->assertOk()->assertSee('Belum ada produk yang tersedia di toko ini.');
         $this->get($super->storeUrl())->assertOk()->assertSee('4 produk tersedia');
@@ -48,12 +48,13 @@ class OwnerPageTest extends TestCase
         User::factory()->create(['name' => 'Zuto Pusat']);
         GameAccount::factory()->count(2)->create(['owner_id' => $big->id]);
 
-        $this->get('/')->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Lihat semua');
-        $response = $this->get('/owner')->assertOk()->assertSee('Owner Resmi')->assertSee('2 produk')->assertSee('Belum ada produk')
+        $this->get('/')->assertOk()->assertSee('href="'.route('owners.index', ['tab' => 'owner']).'"', false)->assertSee('Lihat semua');
+        $response = $this->get('/owner?tab=owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('Belum ada produk')
             ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
+            ->assertSee('Partner Resmi ZutoMarket')->assertSee('Menampilkan 1–2 dari 2 owner')->assertDontSee('Chat via WhatsApp')
             ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');
         // A store page leads back to this list.
-        $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Kembali ke Owner Resmi');
+        $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index', ['tab' => 'owner']).'"', false)->assertSee('Kembali ke Layanan');
         $this->assertSame(['Toko Besar', 'Toko Baru'], $response->viewData('owners')->pluck('name')->all());
     }
 

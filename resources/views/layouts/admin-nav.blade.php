@@ -3,11 +3,11 @@
     @php($editedAccount = request()->route('account'))
     @php($inRentalForm = request()->routeIs('admin.accounts.*') && ($editedAccount instanceof \App\Models\GameAccount ? $editedAccount->is_rental : request()->boolean('rental')))
     {{-- Regular admins only manage their own accounts; the store-wide menus are for the super admin. --}}
-    @php($superOnly = ['orders', 'vouchers', 'sales', 'messages', 'reports', 'buyers', 'admins', 'categories', 'banner', 'infos', 'contacts', 'settings'])
+    @php($superOnly = ['orders', 'vouchers', 'sales', 'messages', 'reports', 'buyers', 'admins', 'partners', 'categories', 'banner', 'infos', 'contacts', 'settings'])
     @php($pendingReports = auth()->user()->is_super_admin ? \App\Models\Report::where('status', 'pending')->count() : 0)
     @php($unreadChats = \App\Models\ChatConversation::handledBy(auth()->user())->unreadByAdmin()->count())
     @php($ordersToDeliver = auth()->user()->is_super_admin ? \App\Models\Order::where('status', 'paid')->whereNull('delivered_at')->count() : 0)
-    @foreach (['dashboard' => 'Ringkasan', 'chat' => 'Live chat', 'orders' => 'Pesanan website', 'vouchers' => 'Voucher', 'accounts' => 'Akun game', 'rentals' => 'Rental akun', 'sales' => 'Data penjualan', 'messages' => 'Pesan masuk', 'reports' => 'Laporan', 'buyers' => 'Akun pembeli', 'admins' => 'Owner Web', 'categories' => 'Kategori', 'banner' => 'Banner', 'infos' => 'Info terbaru', 'contacts' => 'Kontak & Sosmed', 'settings' => 'Pengaturan WhatsApp', 'password' => 'Profil & password'] as $route => $label)
+    @foreach (['dashboard' => 'Ringkasan', 'chat' => 'Live chat', 'orders' => 'Pesanan website', 'vouchers' => 'Voucher', 'accounts' => 'Akun game', 'rentals' => 'Rental akun', 'sales' => 'Data penjualan', 'messages' => 'Pesan masuk', 'reports' => 'Laporan', 'buyers' => 'Akun pembeli', 'admins' => 'Owner Web', 'partners' => 'Partner Resmi', 'categories' => 'Kategori', 'banner' => 'Banner', 'infos' => 'Info terbaru', 'contacts' => 'Kontak & Sosmed', 'settings' => 'Pengaturan WhatsApp', 'password' => 'Profil & password'] as $route => $label)
         @continue(in_array($route, $superOnly, true) && ! auth()->user()->is_super_admin)
         @php($isActiveMenu = $route === 'rentals' ? request()->routeIs('admin.rentals*') || $inRentalForm : request()->routeIs('admin.' . $route . '*') && ! ($route === 'accounts' && $inRentalForm))
         <a href="{{ route('admin.' . $route) }}"
@@ -80,6 +80,11 @@
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                             <circle cx="9" cy="7" r="4" />
                             <path d="m16 11 2 2 4-4" />
+                        @break
+
+                        @case('partners')
+                            <path d="M12 3l2.4 1.7 2.9-.1.9 2.8 2.3 1.8-.9 2.8.9 2.8-2.3 1.8-.9 2.8-2.9-.1L12 21l-2.4-1.7-2.9.1-.9-2.8-2.3-1.8.9-2.8-.9-2.8 2.3-1.8.9-2.8 2.9.1Z" />
+                            <path d="m8.5 12 2.5 2.5 4.5-5" />
                         @break
 
                         @case('banner')
