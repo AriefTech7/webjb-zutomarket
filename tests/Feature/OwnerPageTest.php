@@ -42,7 +42,7 @@ class OwnerPageTest extends TestCase
 
     public function test_lihat_semua_opens_every_visible_owner(): void
     {
-        $big = User::factory()->regularAdmin()->create(['name' => 'Toko Besar']);
+        $big = User::factory()->regularAdmin()->create(['name' => 'Toko Besar', 'store_whatsapp' => '6281211112222']);
         $empty = User::factory()->regularAdmin()->create(['name' => 'Toko Baru']);
         User::factory()->regularAdmin()->create(['name' => 'Toko Tersembunyi', 'store_visible' => false]);
         User::factory()->create(['name' => 'Zuto Pusat']);
@@ -51,6 +51,8 @@ class OwnerPageTest extends TestCase
         $this->get('/')->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Lihat semua');
         $response = $this->get('/owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('Belum ada produk')
             ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
+            ->assertSee('Partner Resmi ZutoMarket')->assertSee('Menampilkan 1–2 dari 2 partner')
+            ->assertSee('Chat via WhatsApp')->assertSee('https://wa.me/6281211112222', false)->assertSee('Lihat toko')
             ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');
         // A store page leads back to this list.
         $this->get($big->storeUrl())->assertOk()->assertSee('href="'.route('owners.index').'"', false)->assertSee('Kembali ke Layanan');
