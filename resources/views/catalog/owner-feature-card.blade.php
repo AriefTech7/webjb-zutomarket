@@ -1,9 +1,8 @@
-{{-- One owner on the home page "Layanan" strip: their main game as a badge (and faded behind), round photo with a
-     green check, store name, owner name, bio as a quote, product count and "Lihat profil". Fixed colours: same in both themes. --}}
+{{-- One owner card (home "Layanan" strip and the Owner tab of /owner): main game badge, round photo with a green check,
+     store name, owner name, bio as a quote, product count and "Lihat profil". Theme colours. --}}
 @php($game = $owner->main_game ?? null)
-<a href="{{ $owner->storeUrl() }}" class="owner-feature">
+<a href="{{ $owner->storeUrl() }}" class="owner-feature panel">
     <span class="owner-feature-badge">{{ $game ?? 'ZutoMarket' }}</span>
-    <span class="owner-feature-watermark" aria-hidden="true">{{ $game ?? 'Zuto' }}</span>
     <span class="owner-feature-photo">
         @include('layouts.avatar', ['user' => $owner, 'class' => 'size-full rounded-full text-2xl'])
         <span class="owner-feature-check" aria-label="Owner terverifikasi" role="img">
