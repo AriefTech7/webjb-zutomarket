@@ -569,6 +569,7 @@ html[data-theme='light'] .owner-scene-pad { filter: drop-shadow(0 12px 14px #1e3
 .owner-feature-role { margin-top: 0.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.5625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #bfdbfe; }
 .owner-feature-quote { margin: 0.55rem 0 0.75rem; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 0.75rem; line-height: 1.35; color: #dbeafe; }
 .owner-feature-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; border-top: 1px solid #ffffff2e; padding-top: 0.55rem; font-size: 0.625rem; font-weight: 700; color: #bfdbfe; }
+.owner-feature-foot > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .owner-feature-link { display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.15rem; font-size: 0.6875rem; font-weight: 900; color: #ffffff; }
 @media (min-width: 768px) {
     .owner-feature { padding: 1rem; }

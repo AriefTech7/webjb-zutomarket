@@ -33,7 +33,7 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
         GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
-        $response = $this->get('/')->assertOk()->assertSee('Layanan')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
+        $response = $this->get('/')->assertOk()->assertSee('Layanan')->assertSee('3 produk')->assertSee('1 produk')->assertSee('0 produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil', 'Toko Habis', 'Toko Rental'], $response->viewData('owners')->pluck('name')->all());
         $this->get($soldOut->storeUrl())->assertOk()->assertSee('Belum ada produk yang tersedia di toko ini.');
         $this->get($super->storeUrl())->assertOk()->assertSee('4 produk tersedia');
@@ -56,11 +56,12 @@ class OwnerPageTest extends TestCase
 
         $response = $this->get('/')->assertOk()
             ->assertSeeInOrder(['Free Fire', 'Noxxa', 'Owner · Budi', '“Tempat beli akun terpercaya”', '3 produk', 'Lihat profil'])
-            ->assertSeeInOrder(['ZutoMarket', 'Toko Baru', 'Owner resmi', 'Owner terverifikasi di ZutoMarket.', 'Belum ada produk'])
+            ->assertSeeInOrder(['ZutoMarket', 'Toko Baru', 'Owner resmi', 'Owner terverifikasi di ZutoMarket.', '0 produk'])
             ->assertSee($owner->storeUrl(), false);
         $owners = $response->viewData('owners')->keyBy('id');
         $this->assertSame('Free Fire', $owners[$owner->id]->main_game);
         $this->assertNull($owners[$newcomer->id]->main_game);
+        $this->get('/owner?tab=owner')->assertOk()->assertSeeInOrder(['Free Fire', 'Noxxa', 'Owner · Budi', '“Tempat beli akun terpercaya”', '3 produk', 'Lihat profil']);
         $this->assertSame('Mobile Legends', $ml->gameName());
         $this->assertSame('eFootball', Category::factory()->make(['name' => 'EFOOTBALL'])->gameName());
     }
@@ -74,7 +75,7 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->count(2)->create(['owner_id' => $big->id]);
 
         $this->get('/')->assertOk()->assertSee('href="'.route('owners.index', ['tab' => 'owner']).'"', false)->assertSee('Lihat semua');
-        $response = $this->get('/owner?tab=owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('Belum ada produk')
+        $response = $this->get('/owner?tab=owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('0 produk')
             ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
             ->assertSee('Partner Resmi ZutoMarket')->assertSee('Menampilkan 1–2 dari 2 owner')->assertDontSee('Chat via WhatsApp')
             ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');

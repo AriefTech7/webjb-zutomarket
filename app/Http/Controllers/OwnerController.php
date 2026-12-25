@@ -24,7 +24,10 @@ class OwnerController extends Controller
     public function index(Request $request): View
     {
         if ($request->query('tab') === 'owner') {
-            return view('catalog.owners', ['tab' => 'owner', 'owners' => User::ownerDirectory()->paginate(24)->withQueryString()]);
+            $owners = User::ownerDirectory()->paginate(24)->withQueryString();
+            User::loadMainGames($owners->getCollection());
+
+            return view('catalog.owners', ['tab' => 'owner', 'owners' => $owners]);
         }
 
         return view('catalog.owners', ['tab' => 'partner', 'partners' => Partner::visible()->ordered()->paginate(24)]);
