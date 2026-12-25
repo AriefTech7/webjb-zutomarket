@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\GameAccount;
 use App\Models\Setting;
 use App\Models\User;
@@ -32,12 +33,37 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->create(['owner_id' => $small->id, 'is_rental' => true]);
         GameAccount::factory()->create(['owner_id' => User::factory()->regularAdmin()->create(['name' => 'Toko Rental'])->id, 'is_rental' => true]);
 
-        $response = $this->get('/')->assertOk()->assertSee('Layanan')->assertSee('3 produk')->assertSee('1 produk')->assertSee('Belum ada produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
+        $response = $this->get('/')->assertOk()->assertSee('Layanan')->assertSee('3 produk')->assertSee('1 produk')->assertSee('0 produk')->assertSee('Owner terverifikasi')->assertSee($big->storeUrl(), false);
         $this->assertSame(['Toko Besar', 'Toko Kecil', 'Toko Habis', 'Toko Rental'], $response->viewData('owners')->pluck('name')->all());
         $this->get($soldOut->storeUrl())->assertOk()->assertSee('Belum ada produk yang tersedia di toko ini.');
         $this->get($super->storeUrl())->assertOk()->assertSee('4 produk tersedia');
         // Right above "Produk Terjual".
         $response->assertSeeInOrder(['id="home-available"', 'id="home-owners"', 'id="home-sold"'], false);
+    }
+
+    public function test_home_cards_show_each_owners_main_game_bio_and_profile_link(): void
+    {
+        $ff = Category::factory()->create(['name' => 'STOK FF 1JT KEATAS']);
+        $ffCheap = Category::factory()->create(['name' => 'STOK FF 1JT KEBAWAH']);
+        $ml = Category::factory()->create(['name' => 'STOK ML  1JT KEATAS']);
+        $owner = User::factory()->regularAdmin()->create(['name' => 'Noxxa', 'store_owner_name' => 'Budi', 'store_bio' => 'Tempat beli akun terpercaya']);
+        // Two Free Fire categories together outweigh Mobile Legends; sold accounts do not count.
+        GameAccount::factory()->create(['owner_id' => $owner->id, 'category_id' => $ff->id]);
+        GameAccount::factory()->create(['owner_id' => $owner->id, 'category_id' => $ffCheap->id]);
+        GameAccount::factory()->create(['owner_id' => $owner->id, 'category_id' => $ml->id]);
+        GameAccount::factory()->count(3)->create(['owner_id' => $owner->id, 'category_id' => $ml->id, 'status' => 'sold']);
+        $newcomer = User::factory()->regularAdmin()->create(['name' => 'Toko Baru']);
+
+        $response = $this->get('/')->assertOk()
+            ->assertSeeInOrder(['Free Fire', 'Noxxa', 'Owner · Budi', '“Tempat beli akun terpercaya”', '3 produk', 'Lihat profil'])
+            ->assertSeeInOrder(['ZutoMarket', 'Toko Baru', 'Owner resmi', 'Owner terverifikasi di ZutoMarket.', '0 produk'])
+            ->assertSee($owner->storeUrl(), false);
+        $owners = $response->viewData('owners')->keyBy('id');
+        $this->assertSame('Free Fire', $owners[$owner->id]->main_game);
+        $this->assertNull($owners[$newcomer->id]->main_game);
+        $this->get('/owner?tab=owner')->assertOk()->assertSeeInOrder(['Free Fire', 'Noxxa', 'Owner · Budi', '“Tempat beli akun terpercaya”', '3 produk', 'Lihat profil']);
+        $this->assertSame('Mobile Legends', $ml->gameName());
+        $this->assertSame('eFootball', Category::factory()->make(['name' => 'EFOOTBALL'])->gameName());
     }
 
     public function test_lihat_semua_opens_every_visible_owner(): void
@@ -49,7 +75,7 @@ class OwnerPageTest extends TestCase
         GameAccount::factory()->count(2)->create(['owner_id' => $big->id]);
 
         $this->get('/')->assertOk()->assertSee('href="'.route('owners.index', ['tab' => 'owner']).'"', false)->assertSee('Lihat semua');
-        $response = $this->get('/owner?tab=owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('Belum ada produk')
+        $response = $this->get('/owner?tab=owner')->assertOk()->assertSee('Layanan')->assertSee('2 produk')->assertSee('0 produk')
             ->assertSee($big->storeUrl(), false)->assertSee($empty->storeUrl(), false)->assertSee('Owner terverifikasi')
             ->assertSee('Partner Resmi ZutoMarket')->assertSee('Menampilkan 1–2 dari 2 owner')->assertDontSee('Chat via WhatsApp')
             ->assertDontSee('Toko Tersembunyi')->assertDontSee('Zuto Pusat');

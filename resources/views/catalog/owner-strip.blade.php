@@ -10,8 +10,8 @@
     <div class="relative">
         <ul class="flex snap-x gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] md:gap-4" data-carousel-track>
             @foreach ($owners as $owner)
-                <li class="w-32 shrink-0 snap-start md:w-44">
-                    @include('catalog.owner-card', ['owner' => $owner])
+                <li class="flex w-44 shrink-0 snap-start md:w-52">
+                    @include('catalog.owner-feature-card', ['owner' => $owner])
                 </li>
             @endforeach
         </ul>

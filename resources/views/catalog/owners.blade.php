@@ -23,9 +23,9 @@
             </div>
         @endif
         @if ($tab === 'owner')
-            <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5 xl:grid-cols-6">
+            <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 @forelse ($owners as $owner)
-                    <li>@include('catalog.owner-card', ['owner' => $owner])</li>
+                    <li class="flex">@include('catalog.owner-feature-card', ['owner' => $owner])</li>
                 @empty
                     <li class="panel col-span-full p-10 text-center">
                         <h2 class="text-xl font-bold">Belum ada owner</h2>
