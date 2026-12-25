@@ -84,23 +84,6 @@ class User extends Authenticatable
             ->orderByDesc('products_count')->orderBy('name');
     }
 
-    /**
-     * Sets main_game on each owner (home page cards): the game most of their available accounts for sale belong to,
-     * null without any. Not a column, never saved.
-     *
-     * @param  Collection<int, self>  $owners
-     */
-    public static function loadMainGames(Collection $owners): void
-    {
-        $rows = GameAccount::forSale()->where('status', 'available')->whereIn('owner_id', $owners->modelKeys())
-            ->selectRaw('owner_id, category_id, count(*) as total')->groupBy('owner_id', 'category_id')->with('category')->get();
-        foreach ($owners as $owner) {
-            $games = $rows->where('owner_id', $owner->id)->filter(fn ($row) => $row->category)
-                ->groupBy(fn ($row) => $row->category->gameName())->map(fn ($group) => $group->sum('total'))->sortDesc();
-            $owner->main_game = $games->keys()->first();
-        }
-    }
-
     public function storeName(): string
     {
         return trim((string) $this->store_name) ?: $this->name;
