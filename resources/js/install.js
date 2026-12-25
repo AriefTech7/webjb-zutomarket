@@ -1,8 +1,7 @@
 export const INSTALL_DISMISS_KEY = 'zutomarket-install-dismissed';
 export const INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
-const SHOW_DELAY_MS = 3000;
 
-/** Offer the install prompt unless the app already runs installed or was dismissed in the last 7 days. */
+/** Offer the install banner unless the app already runs installed or was dismissed in the last 7 days. */
 export function shouldOfferInstall(storage, now, isStandalone) {
     if (isStandalone) return false;
     try {
@@ -34,22 +33,17 @@ export function initialiseInstallPrompt() {
 
     let deferredPrompt = null;
     const accept = box.querySelector('[data-install-accept]');
-    const iosHint = box.querySelector('[data-install-ios]');
     const hide = () => { box.hidden = true; };
-    const show = (mode) => {
-        accept.hidden = mode === 'ios';
-        iosHint.hidden = mode !== 'ios';
-        setTimeout(() => { box.hidden = false; }, SHOW_DELAY_MS);
-    };
 
+    // The banner tells every browser how to add the site (⋮ or Share, then "Tambahkan ke Layar Utama");
+    // browsers that can install it straight away also get the "Pasang" button.
+    box.hidden = false;
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         deferredPrompt = event;
-        show('install');
+        accept.hidden = false;
     });
     window.addEventListener('appinstalled', hide);
-    if (isIosSafari(navigator.userAgent)) show('ios');
-
     box.querySelectorAll('[data-install-dismiss]').forEach((button) => button.addEventListener('click', () => {
         try {
             storage?.setItem(INSTALL_DISMISS_KEY, String(Date.now()));

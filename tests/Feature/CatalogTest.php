@@ -804,7 +804,7 @@ class CatalogTest extends TestCase
 
     public function test_store_pages_offer_the_installable_app_but_admin_pages_do_not(): void
     {
-        $this->get('/')->assertOk()->assertSee('rel="manifest"', false)->assertSee('data-install-prompt', false)->assertSee('Pasang Aplikasi ZutoMarket');
+        $this->get('/')->assertOk()->assertSee('rel="manifest"', false)->assertSee('data-install-prompt', false)->assertSee('Tambah ke Layar Utama')->assertSeeInOrder(['data-install-prompt', '<header'], false);
         $this->get('/admin/login')->assertOk()->assertDontSee('data-install-prompt', false);
 
         $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
