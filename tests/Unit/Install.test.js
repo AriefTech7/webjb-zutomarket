@@ -25,3 +25,9 @@ test('isIosSafari only matches Safari on Apple mobile devices', () => {
     assert.equal(isIosSafari('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0 Mobile/15E148 Safari/604.1'), false);
     assert.equal(isIosSafari('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36'), false);
 });
+
+test('closing the old popup does not hide the newer banner', () => {
+    const oldPopupOnly = { getItem: (key) => (key === 'zutomarket-install-dismissed' ? String(Date.now()) : null) };
+    assert.notEqual(INSTALL_DISMISS_KEY, 'zutomarket-install-dismissed');
+    assert.equal(shouldOfferInstall(oldPopupOnly, Date.now(), false), true);
+});

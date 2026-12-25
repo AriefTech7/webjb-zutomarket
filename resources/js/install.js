@@ -1,4 +1,5 @@
-export const INSTALL_DISMISS_KEY = 'zutomarket-install-dismissed';
+// Its own key: closing the old bottom popup ('zutomarket-install-dismissed') must not hide the newer banner.
+export const INSTALL_DISMISS_KEY = 'zutomarket-install-banner-dismissed';
 export const INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Offer the install banner unless the app already runs installed or was dismissed in the last 7 days. */
